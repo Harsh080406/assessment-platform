@@ -14,6 +14,8 @@ import {
   Calendar,
   Clock,
   Layers,
+  BookOpenCheck,
+  Milestone,
   X,
   Send,
   HelpCircle,
@@ -500,13 +502,18 @@ export default function StudentPlansClient({
           <div className="border border-[#E2E8F0] rounded-2xl p-5 hover:border-[#CBD5E1] transition-all bg-[#FAFAFA]/50 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <span className="inline-flex text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  Discover • Decode • Design
-                </span>
-                <span className="inline-flex text-xs text-[#64748B] font-semibold items-center gap-1.5 shrink-0">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" />
-                  <span>About 15–17 Pages</span>
-                </span>
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#EEF2FF] to-white border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center shadow-2xs">
+                  <BookOpenCheck className="w-4 h-4 stroke-[1.75]" />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    Discover • Decode • Design
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569] bg-white border border-[#E2E8F0] px-2.5 py-0.5 rounded-full shadow-2xs">
+                    <Clock className="w-3.5 h-3.5 text-[#6366F1]" />
+                    <span>About 15–17 Pages</span>
+                  </span>
+                </div>
               </div>
               <div>
                 <h4 className="text-base font-bold text-[#0F172A]">
@@ -536,13 +543,18 @@ export default function StudentPlansClient({
           <div className="border border-[#E2E8F0] rounded-2xl p-5 hover:border-[#CBD5E1] transition-all bg-[#FAFAFA]/50 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <span className="inline-flex text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200">
-                  Design Tier Exclusive
-                </span>
-                <span className="inline-flex text-xs text-[#64748B] font-semibold items-center gap-1.5 shrink-0">
-                  <Calendar className="w-3.5 h-3.5 text-purple-500" />
-                  <span>About 10 Pages</span>
-                </span>
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FFF5F2] to-white border border-[#FED7CC] text-[#FF6B6B] flex items-center justify-center shadow-2xs">
+                  <Milestone className="w-4 h-4 stroke-[1.75]" />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200">
+                    Design Tier Exclusive
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569] bg-white border border-[#E2E8F0] px-2.5 py-0.5 rounded-full shadow-2xs">
+                    <Calendar className="w-3.5 h-3.5 text-[#FF6B6B]" />
+                    <span>About 10 Pages</span>
+                  </span>
+                </div>
               </div>
               <div>
                 <h4 className="text-base font-bold text-[#0F172A]">

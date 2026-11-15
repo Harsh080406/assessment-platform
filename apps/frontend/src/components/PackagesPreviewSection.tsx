@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Star, Sparkles, ArrowRight, ShieldCheck, FileText, Compass, ExternalLink, Clock, Calendar } from "lucide-react";
+import { Check, Star, Sparkles, ArrowRight, ShieldCheck, FileText, Compass, ExternalLink, Clock, Calendar, BookOpenCheck, Milestone } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
@@ -257,11 +257,11 @@ export default function PackagesPreviewSection() {
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center font-bold">
-                    <FileText className="w-5 h-5" />
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#EEF2FF] to-white border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
+                    <BookOpenCheck className="w-5 h-5 stroke-[1.75]" />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B]">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569] bg-white border border-[#E2E8F0] px-3 py-1 rounded-full shadow-2xs">
+                    <Clock className="w-3.5 h-3.5 text-[#6366F1]" />
                     <span>About 15–17 Pages</span>
                   </span>
                 </div>
@@ -300,11 +300,11 @@ export default function PackagesPreviewSection() {
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-[#FFF2EE] text-[#FF6B6B] flex items-center justify-center font-bold">
-                    <Compass className="w-5 h-5" />
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFF5F2] to-white border border-[#FED7CC] text-[#FF6B6B] flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
+                    <Milestone className="w-5 h-5 stroke-[1.75]" />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B]">
-                    <Calendar className="w-3.5 h-3.5 text-purple-500" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569] bg-white border border-[#E2E8F0] px-3 py-1 rounded-full shadow-2xs">
+                    <Calendar className="w-3.5 h-3.5 text-[#FF6B6B]" />
                     <span>About 10 Pages</span>
                   </span>
                 </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, Brain, Cpu, Target, FileText, CheckCircle2, ArrowRight, Gauge, Layers } from "lucide-react";
+import { Flame, Fingerprint, Gauge, Award, FileText, CheckCircle2, ArrowRight, Layers } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import StartAssessmentButton from "./StartAssessmentButton";
@@ -13,9 +13,9 @@ export default function FourModulesSection() {
       tagline: "What Energises You",
       description:
         "Identifies the subjects, activities and fields that genuinely excite the student, so choices come from real interest and not from trends or pressure.",
-      icon: Sparkles,
+      icon: Flame,
       color: "text-[#FF6B6B]",
-      bg: "bg-[#FFF2EE]",
+      bg: "bg-gradient-to-br from-[#FFF5F2] to-white",
       border: "border-[#FED7CC]",
       focus: ["Vocational Interests", "Intrinsic Motivators", "Substantive Curiosity"],
     },
@@ -25,9 +25,9 @@ export default function FourModulesSection() {
       tagline: "How You Naturally Operate",
       description:
         "Explores personality, temperament and working style: how the student thinks, reacts, decides and relates to others, and which environments bring out their best.",
-      icon: Brain,
+      icon: Fingerprint,
       color: "text-[#6366F1]",
-      bg: "bg-[#EEF2FF]",
+      bg: "bg-gradient-to-br from-[#F5F7FF] to-white",
       border: "border-[#E0E7FE]",
       focus: ["Big Five Trait Calibrations", "Collaboration Dynamics", "Stress Tolerance"],
     },
@@ -37,9 +37,9 @@ export default function FourModulesSection() {
       tagline: "What You're Naturally Good At",
       description:
         "Measures cognitive aptitude across reasoning, numerical, verbal and spatial abilities, showing natural strengths and learning potential.",
-      icon: Cpu,
+      icon: Gauge,
       color: "text-[#0284C7]",
-      bg: "bg-[#F0F9FF]",
+      bg: "bg-gradient-to-br from-[#F0F9FF] to-white",
       border: "border-[#BAE6FD]",
       focus: ["Analytical Deduction", "Numerical Reasoning", "Spatial & Verbal Precision"],
     },
@@ -49,9 +49,9 @@ export default function FourModulesSection() {
       tagline: "What You Can Build On",
       description:
         "Looks at the leadership and entrepreneurial competencies that set people apart: initiative, decision-making, influence, resilience, creativity, commercial thinking and learning agility.",
-      icon: Target,
-      color: "text-[#F59E0B]",
-      bg: "bg-[#FFF8EE]",
+      icon: Award,
+      color: "text-[#D97706]",
+      bg: "bg-gradient-to-br from-[#FFFBEB] to-white",
       border: "border-[#FDE68A]",
       focus: ["Situational Judgment Scenarios", "Commercial Acumen", "Resilient Execution"],
     },
@@ -110,10 +110,10 @@ export default function FourModulesSection() {
                 <div>
                   {/* Top Bar with Number & Icon */}
                   <div className="flex items-center justify-between mb-5">
-                    <div className={`w-12 h-12 rounded-xl ${mod.bg} ${mod.color} flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform`}>
-                      <Icon className="w-6 h-6 stroke-[2.2]" />
+                    <div className={`w-12 h-12 rounded-2xl ${mod.bg} ${mod.border} border ${mod.color} flex items-center justify-center shadow-2xs group-hover:scale-105 group-hover:shadow-xs transition-all duration-300`}>
+                      <Icon className="w-5 h-5 stroke-[1.75]" />
                     </div>
-                    <span className="font-mono text-xs font-black text-[#94A3B8]">
+                    <span className="text-[11px] font-mono font-bold tracking-widest text-[#475569] uppercase bg-white border border-[#E2E8F0] px-2.5 py-1 rounded-md shadow-2xs">
                       MODULE {mod.num}
                     </span>
                   </div>
@@ -143,7 +143,7 @@ export default function FourModulesSection() {
                     Calibrated Matrix
                   </span>
                   <span className="text-xs font-extrabold text-[#0F172A] group-hover:text-[#FF6B6B] transition-colors">
-                    Lense {mod.num} →
+                    Lens {mod.num} of 04
                   </span>
                 </div>
               </motion.div>
@@ -151,54 +151,51 @@ export default function FourModulesSection() {
           })}
         </div>
 
-        {/* THE OUTPUT: YOUR LEADERSHIP BLUEPRINT */}
-        <div className="bg-[#0F172A] text-white rounded-3xl p-7 sm:p-10 lg:p-12 relative overflow-hidden shadow-xl border border-[#1E293B]">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-radial from-[#FF6B6B]/20 to-transparent blur-3xl pointer-events-none" />
+        {/* Blueprint Deliverable Highlight */}
+        <div className="bg-[#0F172A] text-white rounded-3xl p-8 sm:p-12 relative overflow-hidden shadow-2xl">
+          <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-[#FF6B6B]/20 rounded-full blur-3xl pointer-events-none" />
+          
+          <div className="relative z-10 max-w-4xl">
+            <span className="text-xs font-mono font-black uppercase tracking-widest text-[#FF6B6B] block mb-2">
+              The Tangible Output
+            </span>
+            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight mb-3">
+              Certified Leadership Blueprint Deliverable
+            </h3>
+            <p className="text-sm sm:text-base text-slate-300 font-medium leading-relaxed mb-8 max-w-2xl">
+              A comprehensive multidimensional evaluation report detailing cognitive horsepower, behavioral wiring, intrinsic spark, and competitive execution edge.
+            </p>
 
-          <div className="relative z-10 max-w-4xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 sm:pb-8 border-b border-[#334155]">
-              <div>
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#FF6B6B] block mb-1">
-                  The Final Deliverable
-                </span>
-                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
-                  The Output: Your Leadership Blueprint
-                </h3>
-              </div>
-              <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-white shrink-0 self-start sm:self-auto">
-                <FileText className="w-4 h-4 text-[#FF6B6B]" />
-                <span>Jargon-Free Executive Report</span>
-              </div>
-            </div>
-
-            {/* 3 Blueprint Features from PDF */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 pb-8 sm:pb-10">
-              {blueprintOutputs.map((item) => (
-                <div key={item.title} className="bg-white/5 border border-white/10 rounded-2xl p-5 sm:p-6 backdrop-blur-xs">
-                  <div className="w-9 h-9 rounded-lg bg-[#FF6B6B] text-white flex items-center justify-center font-black text-sm mb-4">
-                    ✓
+            {/* 3 Pillars Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+              {blueprintOutputs.map((out) => (
+                <div key={out.title} className="bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-sm space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#FF6B6B]" />
+                    <h4 className="text-base font-bold text-white">{out.title}</h4>
                   </div>
-                  <h4 className="text-lg font-black text-white mb-1.5 tracking-tight">
-                    {item.title}
-                  </h4>
-                  <p className="text-xs font-bold text-[#FF6B6B] mb-2 leading-relaxed">
-                    {item.summary}
-                  </p>
-                  <p className="text-xs text-[#94A3B8] font-normal leading-relaxed">
-                    {item.detail}
-                  </p>
+                  <p className="text-xs font-semibold text-slate-300 leading-snug">{out.summary}</p>
+                  <p className="text-xs text-slate-400 leading-relaxed pt-1">{out.detail}</p>
                 </div>
               ))}
             </div>
 
-            <div className="pt-4 border-t border-[#334155] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-              <p className="text-xs sm:text-sm text-[#94A3B8]">
-                Together, the four lenses give a complete picture that no single test can.
-              </p>
-              <StartAssessmentButton
-                label="Launch Assessment Blueprint"
-                className="px-6 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-lg shrink-0"
-              />
+            {/* Bottom CTA Row */}
+            <div className="mt-10 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
+              <div className="flex items-center gap-3 text-xs sm:text-sm text-slate-300 font-semibold">
+                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                <span>Certified Alderwood Standard • Calibrated for Class 8–12 &amp; Early Undergrad</span>
+              </div>
+
+              <div className="flex items-center gap-4 w-full sm:w-auto">
+                <Link
+                  href="/packages"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#FF6B6B] hover:bg-[#F95858] text-white text-xs sm:text-sm font-extrabold shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer"
+                >
+                  <span>Explore Packages</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>

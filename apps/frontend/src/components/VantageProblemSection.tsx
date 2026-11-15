@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Clock, ZapOff, Users, ArrowRight } from "lucide-react";
+import { Scale, Timer, EyeOff, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function VantageProblemSection() {
@@ -8,8 +8,9 @@ export default function VantageProblemSection() {
     {
       num: "01",
       badge: "Peer Pressure & Marks",
-      icon: Users,
-      iconBg: "bg-[#FFF2EE]",
+      icon: Scale,
+      iconBg: "bg-gradient-to-br from-[#FFF5F2] to-white",
+      iconBorder: "border-[#FED7CC]",
       iconColor: "text-[#FF6B6B]",
       borderColor: "border-[#FF6B6B]",
       title: "Decisions Driven by Marks",
@@ -20,8 +21,9 @@ export default function VantageProblemSection() {
     {
       num: "02",
       badge: "Superficial Testing",
-      icon: Clock,
-      iconBg: "bg-[#EEF2FF]",
+      icon: Timer,
+      iconBg: "bg-gradient-to-br from-[#F5F7FF] to-white",
+      iconBorder: "border-[#E0E7FE]",
       iconColor: "text-[#6366F1]",
       borderColor: "border-[#6366F1]",
       title: "10-Minute Quizzes",
@@ -32,10 +34,11 @@ export default function VantageProblemSection() {
     {
       num: "03",
       badge: "The Leadership Blindspot",
-      icon: ZapOff,
-      iconBg: "bg-[#FFF8EE]",
-      iconColor: "text-[#F59E0B]",
-      borderColor: "border-[#F59E0B]",
+      icon: EyeOff,
+      iconBg: "bg-gradient-to-br from-[#FFFBEB] to-white",
+      iconBorder: "border-[#FDE68A]",
+      iconColor: "text-[#D97706]",
+      borderColor: "border-[#D97706]",
       title: "Ignoring Real Leadership",
       statement: "Advice that prepares you for exams, not the real world.",
       elaboration:
@@ -77,10 +80,10 @@ export default function VantageProblemSection() {
                 <div>
                   {/* Top Bar with Number & Badge */}
                   <div className="flex items-center justify-between mb-5 mt-1">
-                    <div className={`w-11 h-11 rounded-xl ${item.iconBg} ${item.iconColor} flex items-center justify-center shadow-2xs`}>
-                      <Icon className="w-5 h-5 stroke-[2.2]" />
+                    <div className={`w-12 h-12 rounded-2xl ${item.iconBg} ${item.iconBorder} border ${item.iconColor} flex items-center justify-center shadow-2xs group-hover:scale-105 group-hover:shadow-xs transition-all duration-300`}>
+                      <Icon className="w-5 h-5 stroke-[1.75]" />
                     </div>
-                    <span className="font-mono text-xs font-black text-[#94A3B8]">
+                    <span className="text-[11px] font-mono font-bold tracking-widest text-[#475569] uppercase bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 rounded-md shadow-2xs">
                       POINT {item.num}
                     </span>
                   </div>

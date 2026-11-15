@@ -3,11 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
+  Flame,
+  Fingerprint,
+  Gauge,
+  Award,
+  BookOpenCheck,
+  Milestone,
   ArrowRight,
-  Brain,
-  Cpu,
-  Target,
   FileText,
   Star,
   Check,
@@ -39,9 +41,9 @@ export default function PackagesClient() {
       tagline: "What Energises You",
       description:
         "Identifies the subjects, activities and fields that genuinely excite the student, so choices come from real interest and not from trends or pressure.",
-      icon: Sparkles,
+      icon: Flame,
       color: "text-[#FF6B6B]",
-      bg: "bg-[#FFF2EE]",
+      bg: "bg-gradient-to-br from-[#FFF5F2] to-white",
       border: "border-[#FED7CC]",
     },
     {
@@ -50,9 +52,9 @@ export default function PackagesClient() {
       tagline: "How You Naturally Operate",
       description:
         "Explores personality, temperament and working style: how the student thinks, reacts, decides and relates to others, and which environments bring out their best.",
-      icon: Brain,
+      icon: Fingerprint,
       color: "text-[#6366F1]",
-      bg: "bg-[#EEF2FF]",
+      bg: "bg-gradient-to-br from-[#F5F7FF] to-white",
       border: "border-[#E0E7FE]",
     },
     {
@@ -61,9 +63,9 @@ export default function PackagesClient() {
       tagline: "What You're Naturally Good At",
       description:
         "Measures cognitive aptitude across reasoning, numerical, verbal and spatial abilities, showing natural strengths and learning potential.",
-      icon: Cpu,
+      icon: Gauge,
       color: "text-[#0284C7]",
-      bg: "bg-[#F0F9FF]",
+      bg: "bg-gradient-to-br from-[#F0F9FF] to-white",
       border: "border-[#BAE6FD]",
     },
     {
@@ -72,9 +74,9 @@ export default function PackagesClient() {
       tagline: "What You Can Build On",
       description:
         "Looks at the leadership and entrepreneurial competencies that set people apart: initiative, decision-making, influence, resilience, creativity, commercial thinking and learning agility.",
-      icon: Target,
-      color: "text-[#F59E0B]",
-      bg: "bg-[#FFF8EE]",
+      icon: Award,
+      color: "text-[#D97706]",
+      bg: "bg-gradient-to-br from-[#FFFBEB] to-white",
       border: "border-[#FDE68A]",
     },
   ];
@@ -296,11 +298,11 @@ export default function PackagesClient() {
                     {/* Top Bar with Number & Icon */}
                     <div className="flex items-center justify-between mb-5">
                       <div
-                        className={`w-12 h-12 rounded-xl ${mod.bg} ${mod.color} flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform`}
+                        className={`w-12 h-12 rounded-2xl ${mod.bg} ${mod.border} border ${mod.color} flex items-center justify-center shadow-2xs group-hover:scale-105 group-hover:shadow-xs transition-all duration-300`}
                       >
-                        <Icon className="w-6 h-6 stroke-[2.2]" />
+                        <Icon className="w-5 h-5 stroke-[1.75]" />
                       </div>
-                      <span className="font-mono text-xs font-black text-[#94A3B8]">
+                      <span className="text-[11px] font-mono font-bold tracking-widest text-[#475569] uppercase bg-white border border-[#E2E8F0] px-2.5 py-1 rounded-md shadow-2xs">
                         MODULE {mod.num}
                       </span>
                     </div>
@@ -881,11 +883,11 @@ export default function PackagesClient() {
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center font-bold">
-                        <FileText className="w-5 h-5" />
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#EEF2FF] to-white border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
+                        <BookOpenCheck className="w-5 h-5 stroke-[1.75]" />
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B]">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569] bg-white border border-[#E2E8F0] px-3 py-1 rounded-full shadow-2xs">
+                        <Clock className="w-3.5 h-3.5 text-[#6366F1]" />
                         <span>About 15–17 Pages</span>
                       </span>
                     </div>
@@ -924,11 +926,11 @@ export default function PackagesClient() {
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-10 h-10 rounded-xl bg-[#FFF2EE] text-[#FF6B6B] flex items-center justify-center font-bold">
-                        <Compass className="w-5 h-5" />
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFF5F2] to-white border border-[#FED7CC] text-[#FF6B6B] flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
+                        <Milestone className="w-5 h-5 stroke-[1.75]" />
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B]">
-                        <Calendar className="w-3.5 h-3.5 text-purple-500" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569] bg-white border border-[#E2E8F0] px-3 py-1 rounded-full shadow-2xs">
+                        <Calendar className="w-3.5 h-3.5 text-[#FF6B6B]" />
                         <span>About 10 Pages</span>
                       </span>
                     </div>

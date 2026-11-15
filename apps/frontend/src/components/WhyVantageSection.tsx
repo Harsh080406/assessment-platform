@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, GraduationCap, Briefcase, Compass, CheckCircle2, Sparkles, ArrowRight } from "lucide-react";
+import { Scan, BookOpenCheck, Building2, Milestone, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
@@ -12,9 +12,10 @@ export default function WhyVantageSection() {
       subtitle: "A complete assessment across 4 dimensions.",
       description:
         "We evaluate your spark, personality, aptitude, and problem-solving through 4 calibrated modules—never rushed shortcuts.",
-      icon: Layers,
+      icon: Scan,
       color: "text-[#FF6B6B]",
-      bg: "bg-[#FFF2EE]",
+      bg: "bg-gradient-to-br from-[#FFF5F2] to-white",
+      border: "border-[#FED7CC]",
       badge: "4 Core Lenses",
     },
     {
@@ -23,9 +24,10 @@ export default function WhyVantageSection() {
       subtitle: "Developed with PhD academicians.",
       description:
         "Built on verified behavioral psychology and cognitive science, giving you clear, reliable, and trustworthy insights.",
-      icon: GraduationCap,
+      icon: BookOpenCheck,
       color: "text-[#0284C7]",
-      bg: "bg-[#F0F9FF]",
+      bg: "bg-gradient-to-br from-[#F0F9FF] to-white",
+      border: "border-[#BAE6FD]",
       badge: "Scientific Rigor",
     },
     {
@@ -34,9 +36,10 @@ export default function WhyVantageSection() {
       subtitle: "Designed by top corporate & HR leaders.",
       description:
         "Crafted by executive mentors who know firsthand what top employers, modern founders, and venture leaders actually look for.",
-      icon: Briefcase,
+      icon: Building2,
       color: "text-[#6366F1]",
-      bg: "bg-[#EEF2FF]",
+      bg: "bg-gradient-to-br from-[#F5F7FF] to-white",
+      border: "border-[#E0E7FE]",
       badge: "Executive Insight",
     },
     {
@@ -45,9 +48,10 @@ export default function WhyVantageSection() {
       subtitle: "A practical 5-year roadmap.",
       description:
         "We don't just name a degree. You get an actionable multi-year roadmap with skill milestones, projects, and mentorship.",
-      icon: Compass,
-      color: "text-[#10B981]",
-      bg: "bg-[#ECFDF5]",
+      icon: Milestone,
+      color: "text-[#059669]",
+      bg: "bg-gradient-to-br from-[#ECFDF5] to-white",
+      border: "border-[#A7F3D0]",
       badge: "5-Year Trajectory",
     },
   ];
@@ -93,34 +97,32 @@ export default function WhyVantageSection() {
                 <div>
                   {/* Top Bar with Number & Icon */}
                   <div className="flex items-center justify-between mb-5">
-                    <div className={`w-12 h-12 rounded-xl ${item.bg} ${item.color} flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform`}>
-                      <Icon className="w-6 h-6 stroke-[2.2]" />
+                    <div className={`w-12 h-12 rounded-2xl ${item.bg} ${item.border} border ${item.color} flex items-center justify-center shadow-2xs group-hover:scale-105 group-hover:shadow-xs transition-all duration-300`}>
+                      <Icon className="w-5 h-5 stroke-[1.75]" />
                     </div>
-                    <span className="font-mono text-xs font-black text-[#94A3B8]">
+                    <span className="text-[11px] font-mono font-bold tracking-widest text-[#475569] bg-white border border-[#E2E8F0] px-2.5 py-1 rounded-md shadow-2xs">
                       {item.num}
                     </span>
                   </div>
 
-                  {/* Title & Subtitle from PDF */}
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#64748B] block mb-1">
-                    {item.badge}
-                  </span>
-                  <h3 className="text-lg font-black text-[#0F172A] tracking-tight leading-snug mb-1.5">
+                  <h3 className="text-xl font-black text-[#0F172A] tracking-tight leading-snug mb-1">
                     {item.title}
                   </h3>
-                  <h4 className="text-xs sm:text-sm font-extrabold text-[#FF6B6B] leading-snug mb-3">
+                  <div className="text-xs font-bold text-[#FF6B6B] uppercase tracking-wider mb-3">
                     {item.subtitle}
-                  </h4>
-
-                  {/* Description */}
-                  <p className="text-xs text-[#475569] font-medium leading-relaxed">
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#475569] font-medium leading-relaxed">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-[#E2E8F0] flex items-center gap-2 text-xs font-bold text-[#0F172A]">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Validated Standard</span>
+                <div className="mt-6 pt-4 border-t border-[#E2E8F0] flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-[#64748B]">
+                    {item.badge}
+                  </span>
+                  <span className="text-xs font-bold text-[#0F172A] group-hover:text-[#FF6B6B] transition-colors">
+                    Core Vantage Standard
+                  </span>
                 </div>
               </motion.div>
             );
