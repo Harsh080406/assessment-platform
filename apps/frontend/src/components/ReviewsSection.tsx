@@ -8,41 +8,38 @@ export default function ReviewsSection() {
     {
       name: "Priya Sharma",
       role: "Parent of Grade 11 Student",
-      location: "New Delhi",
       avatarBg: "bg-[#FFF2EE] text-[#FF6B6B]",
       initials: "PS",
       rating: 5,
-      tag: "Career Clarity",
-      headline: "“Eliminated the guesswork and gave us peace of mind.”",
+      tag: "Stream & Career Choice",
+      headline: "“Replaced anxiety with clear, data-backed direction.”",
       quote:
-        "Like most parents, we were anxious about whether our daughter should pursue medicine or commerce. Alderwood Vantage didn’t just spit out a generic score—it mapped her analytical stamina, creative problem-solving, and natural inclinations with remarkable precision. The report sparked our first productive, calm family conversation about college.",
-      outcome: "Discovered Bio-Informatics & Health Data Science Fit",
+        "Like most parents, we were anxious about whether our daughter should pursue medicine, engineering, or commerce. Alderwood Vantage didn’t just spit out a generic score—it mapped her cognitive stamina, vocational interests, and reasoning aptitude with remarkable precision. The report sparked our first productive, calm family conversation about college.",
+      outcome: "Clarified Bio-Informatics & Computational Sciences Fit",
     },
     {
       name: "Kabir Sengupta",
-      role: "First-Year University Student",
-      location: "Bengaluru",
+      role: "First-Year Undergrad Student",
       avatarBg: "bg-[#EEF2FF] text-[#4F46E5]",
       initials: "KS",
       rating: 5,
-      tag: "Self-Discovery",
+      tag: "Cognitive & Leadership Fit",
       headline: "“Showed me how I actually think under real pressure.”",
       quote:
-        "Standard school exams only test how much you can memorize. The Alderwood Vantage assessment presented real scenarios that tested how I prioritize decisions and handle ambiguity. The 5-Year Leadership Blueprint gave me concrete confidence to choose my dual degree without second-guessing.",
-      outcome: "Validated Economics & Computational Strategy Path",
+        "Standard school exams only test how much you can memorize. The Alderwood Vantage assessment presented realistic situational dilemmas that tested how I prioritize decisions and handle ambiguity. The Career Vantage Report gave me concrete confidence to choose my dual degree without second-guessing.",
+      outcome: "Confirmed Economics & Data Strategy Trajectory",
     },
     {
       name: "Vikramaditya Singhal",
-      role: "Enterprise Owner & Father of 18-Year-Old",
-      location: "Ahmedabad",
+      role: "Business Leader & Parent",
       avatarBg: "bg-[#FFF8EE] text-[#D97706]",
       initials: "VS",
       rating: 5,
       tag: "Generational Leadership",
       headline: "“Nuanced, academically rigorous, and surprisingly honest.”",
       quote:
-        "I wanted an objective perspective on whether my son had the commercial temperament for enterprise leadership or if he'd thrive better pioneering his own tech venture. The depth of psychometric rigor here blew away any 15-minute quiz we've seen. It is a genuine, actionable roadmap.",
-      outcome: "Structured 5-Year Entrepreneurial & Enterprise Track",
+        "I wanted an objective perspective on whether my son had the commercial temperament for enterprise leadership, joining our family business, or pioneering his own tech venture. The depth of psychometric rigor here blew away any 15-minute quiz we've seen. The 5-Year Career & Education Map gave us an actionable execution plan.",
+      outcome: "Mapped 5-Year Entrepreneurial & Enterprise Milestone Roadmap",
     },
   ];
 
@@ -141,7 +138,7 @@ export default function ReviewsSection() {
                       </span>
                     </div>
                     <p className="text-[11px] text-[#64748B] font-medium truncate">
-                      {rev.role} • {rev.location}
+                      {rev.role}
                     </p>
                   </div>
                 </div>
@@ -149,8 +146,6 @@ export default function ReviewsSection() {
             </motion.div>
           ))}
         </div>
-
-
 
       </div>
     </section>
