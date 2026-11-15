@@ -376,9 +376,9 @@ export default function UnifiedAuthCard({
   const formBody = (
     <div className="w-full flex flex-col justify-center">
       {/* Header Title & Subtitle */}
-      <div className="text-center mb-6 sm:mb-8">
+      <div className="text-center mb-4 sm:mb-6 md:mb-8">
 
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#191F2D] tracking-tight font-[family-name:var(--font-dm-sans)]">
+            <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-[#191F2D] tracking-tight font-[family-name:var(--font-dm-sans)]">
               {mode === "login"
                 ? "Login"
                 : mode === "signup"
@@ -391,7 +391,7 @@ export default function UnifiedAuthCard({
                 ? "Password Updated"
                 : "Reset Password"}
             </h1>
-            <p className="text-xs sm:text-sm text-[#718096] mt-1 font-medium">
+            <p className="text-xs sm:text-sm text-[#718096] mt-0.5 sm:mt-1 font-medium">
               {mode === "login"
                 ? "Enter your account details"
                 : mode === "signup"
@@ -694,15 +694,15 @@ export default function UnifiedAuthCard({
               </div>
             ) : (
               <div>
-                <form onSubmit={handleSignUpSubmit} className="space-y-3.5">
+                <form onSubmit={handleSignUpSubmit} className="space-y-2.5 sm:space-y-3.5">
                   {/* First Name & Last Name Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                     <div>
                       <label htmlFor="signup-firstName" className="block text-xs sm:text-sm font-bold text-[#1E2538] mb-1">
                         First Name <span className="text-red-500">*</span>
                       </label>
                       <div className="relative flex items-center">
-                        <User className="w-4 h-4 text-[#8C95A6] absolute left-3.5 pointer-events-none" />
+                        <User className="w-4 h-4 text-[#8C95A6] absolute left-3 sm:left-3.5 pointer-events-none" />
                         <input
                           id="signup-firstName"
                           type="text"
@@ -716,7 +716,7 @@ export default function UnifiedAuthCard({
                           }
                           placeholder="Jane"
                           disabled={isLoading}
-                          className={`w-full pl-10 pr-3 py-2.5 sm:py-3 rounded-2xl border bg-white text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
+                          className={`w-full pl-9 pr-2.5 sm:pl-10 sm:pr-3 py-2 sm:py-2.5 md:py-3 rounded-xl sm:rounded-2xl border bg-white text-base sm:text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
                             errors.firstName
                               ? "border-red-400 bg-red-50/20"
                               : "border-[#F0DCB8] focus:border-[#F4A261] focus:ring-4 focus:ring-[#F4A261]/15"
@@ -745,7 +745,7 @@ export default function UnifiedAuthCard({
                         }
                         placeholder="Doe"
                         disabled={isLoading}
-                        className={`w-full px-3.5 py-2.5 sm:py-3 rounded-2xl border bg-white text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
+                        className={`w-full px-3 sm:px-3.5 py-2 sm:py-2.5 md:py-3 rounded-xl sm:rounded-2xl border bg-white text-base sm:text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
                           errors.lastName
                             ? "border-red-400 bg-red-50/20"
                             : "border-[#F0DCB8] focus:border-[#F4A261] focus:ring-4 focus:ring-[#F4A261]/15"
@@ -763,7 +763,7 @@ export default function UnifiedAuthCard({
                       Email Address <span className="text-red-500">*</span>
                     </label>
                     <div className="relative flex items-center">
-                      <Mail className="w-4 h-4 text-[#8C95A6] absolute left-3.5 pointer-events-none" />
+                      <Mail className="w-4 h-4 text-[#8C95A6] absolute left-3 sm:left-3.5 pointer-events-none" />
                       <input
                         id="signup-email"
                         type="email"
@@ -777,7 +777,7 @@ export default function UnifiedAuthCard({
                         }
                         placeholder="jane@example.com"
                         disabled={isLoading}
-                        className={`w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-2xl border bg-white text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
+                        className={`w-full pl-9 pr-3 sm:pl-10 sm:pr-4 py-2 sm:py-2.5 md:py-3 rounded-xl sm:rounded-2xl border bg-white text-base sm:text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
                           errors.email
                             ? "border-red-400 bg-red-50/20"
                             : "border-[#F0DCB8] focus:border-[#F4A261] focus:ring-4 focus:ring-[#F4A261]/15"
@@ -788,7 +788,7 @@ export default function UnifiedAuthCard({
                   </div>
 
                   {/* Password & Confirm Password Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                     <div>
                       <label htmlFor="signup-password" className="block text-xs sm:text-sm font-bold text-[#1E2538] mb-1">
                         Password <span className="text-red-500">*</span>
@@ -807,7 +807,7 @@ export default function UnifiedAuthCard({
                           }
                           placeholder="8+ characters"
                           disabled={isLoading}
-                          className={`w-full pl-3.5 pr-10 py-2.5 sm:py-3 rounded-2xl border bg-white text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
+                          className={`w-full pl-3 pr-9 sm:pl-3.5 sm:pr-10 py-2 sm:py-2.5 md:py-3 rounded-xl sm:rounded-2xl border bg-white text-base sm:text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
                             errors.password
                               ? "border-red-400 bg-red-50/20"
                               : "border-[#F0DCB8] focus:border-[#F4A261] focus:ring-4 focus:ring-[#F4A261]/15"
@@ -816,7 +816,7 @@ export default function UnifiedAuthCard({
                         <button
                           type="button"
                           onClick={() => setShowSignUpPassword(!showSignUpPassword)}
-                          className="absolute right-3 text-[#8C95A6] hover:text-[#191F2D] transition-colors p-1 cursor-pointer"
+                          className="absolute right-2.5 sm:right-3 text-[#8C95A6] hover:text-[#191F2D] transition-colors p-1.5 cursor-pointer"
                           aria-label="Toggle password visibility"
                         >
                           {showSignUpPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -845,7 +845,7 @@ export default function UnifiedAuthCard({
                           }
                           placeholder="Repeat password"
                           disabled={isLoading}
-                          className={`w-full pl-3.5 pr-10 py-2.5 sm:py-3 rounded-2xl border bg-white text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
+                          className={`w-full pl-3 pr-9 sm:pl-3.5 sm:pr-10 py-2 sm:py-2.5 md:py-3 rounded-xl sm:rounded-2xl border bg-white text-base sm:text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
                             errors.confirmPassword
                               ? "border-red-400 bg-red-50/20"
                               : "border-[#F0DCB8] focus:border-[#F4A261] focus:ring-4 focus:ring-[#F4A261]/15"
@@ -854,7 +854,7 @@ export default function UnifiedAuthCard({
                         <button
                           type="button"
                           onClick={() => setShowSignUpConfirm(!showSignUpConfirm)}
-                          className="absolute right-3 text-[#8C95A6] hover:text-[#191F2D] transition-colors p-1 cursor-pointer"
+                          className="absolute right-2.5 sm:right-3 text-[#8C95A6] hover:text-[#191F2D] transition-colors p-1.5 cursor-pointer"
                           aria-label="Toggle confirm password visibility"
                         >
                           {showSignUpConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -867,7 +867,7 @@ export default function UnifiedAuthCard({
                   </div>
 
                                     {/* Terms & Privacy / Parental Consent Notice */}
-                  <div className="mt-3 mb-1 text-[11px] sm:text-xs text-[#64748B] leading-relaxed">
+                  <div className="mt-2.5 mb-1 text-[11px] sm:text-xs text-[#64748B] leading-relaxed">
                     By registering, you agree to our{' '}
                     <Link
                       href="/terms"
@@ -891,11 +891,11 @@ export default function UnifiedAuthCard({
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full mt-3 py-3.5 sm:py-4 rounded-2xl bg-[#FF6B6B] hover:bg-[#F95858] text-white font-extrabold text-base shadow-[0_10px_25px_rgba(255,107,107,0.35)] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    className="w-full mt-2.5 sm:mt-3 py-3 sm:py-3.5 md:py-4 rounded-xl sm:rounded-2xl bg-[#FF6B6B] hover:bg-[#F95858] text-white font-extrabold text-sm sm:text-base shadow-[0_10px_25px_rgba(255,107,107,0.35)] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   >
                     {isLoading ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
                         <span>Creating Account...</span>
                       </>
                     ) : (
@@ -905,9 +905,9 @@ export default function UnifiedAuthCard({
                 </form>
 
                 {/* Divider */}
-                <div className="relative flex items-center justify-center my-5">
+                <div className="relative flex items-center justify-center my-3.5 sm:my-5">
                   <div className="w-full border-t border-[#E2E8F0]" />
-                  <span className="bg-white px-4 text-xs font-semibold text-[#8C95A6] uppercase tracking-wider absolute">
+                  <span className="bg-white px-3 sm:px-4 text-[11px] sm:text-xs font-semibold text-[#8C95A6] uppercase tracking-wider absolute">
                     Or Continue With
                   </span>
                 </div>
@@ -920,12 +920,12 @@ export default function UnifiedAuthCard({
                     onClick={handleGoogleAuth}
                     disabled={isGoogleLoading}
                     title="Sign up with Google"
-                    className="w-12 h-12 rounded-full border border-[#E2E8F0] bg-white hover:bg-gray-50 flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-[#E2E8F0] bg-white hover:bg-gray-50 flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isGoogleLoading ? (
-                      <Loader2 className="w-5 h-5 animate-spin text-[#4285F4]" />
+                      <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin text-[#4285F4]" />
                     ) : (
-                      <svg className="w-5 h-5" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24">
                         <path
                           fill="#4285F4"
                           d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -948,7 +948,7 @@ export default function UnifiedAuthCard({
                 </div>
 
                 {/* Footer Switcher */}
-                <div className="mt-6 text-center text-xs sm:text-sm font-medium text-[#718096]">
+                <div className="mt-3.5 sm:mt-6 text-center text-xs sm:text-sm font-medium text-[#718096]">
                   Already have an account?{" "}
                   <button
                     type="button"
@@ -965,14 +965,14 @@ export default function UnifiedAuthCard({
             /* MODE 4: LOGIN (DEFAULT)                                                 */
             /* ======================================================================= */
             <div>
-              <form onSubmit={handleLoginSubmit} className="space-y-4">
+              <form onSubmit={handleLoginSubmit} className="space-y-3 sm:space-y-4">
                 {/* Email Field */}
                 <div>
-                  <label htmlFor="login-email" className="block text-xs sm:text-sm font-bold text-[#1E2538] mb-1.5">
+                  <label htmlFor="login-email" className="block text-xs sm:text-sm font-bold text-[#1E2538] mb-1">
                     Email
                   </label>
                   <div className="relative flex items-center">
-                    <Mail className="w-5 h-5 text-[#8C95A6] absolute left-3.5 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-[#8C95A6] absolute left-3 sm:left-3.5 pointer-events-none" />
                     <input
                       id="login-email"
                       name="email"
@@ -982,7 +982,7 @@ export default function UnifiedAuthCard({
                       onChange={(e) => setLoginEmail(e.target.value)}
                       placeholder="name@example.com"
                       disabled={isAuthenticating || isRedirecting}
-                      className={`w-full pl-11 pr-4 py-3 sm:py-3.5 rounded-2xl border bg-white text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
+                      className={`w-full pl-9 pr-3 sm:pl-10 sm:pr-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border bg-white text-base sm:text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
                         errors.email
                           ? "border-red-400 bg-red-50/20"
                           : "border-[#F0DCB8] focus:border-[#F4A261] focus:ring-4 focus:ring-[#F4A261]/15"
@@ -994,7 +994,7 @@ export default function UnifiedAuthCard({
 
                 {/* Password Field */}
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center justify-between mb-1">
                     <label htmlFor="login-password" className="block text-xs sm:text-sm font-bold text-[#1E2538]">
                       Password
                     </label>
@@ -1017,7 +1017,7 @@ export default function UnifiedAuthCard({
                       onChange={(e) => setLoginPassword(e.target.value)}
                       placeholder="••••••••"
                       disabled={isAuthenticating || isRedirecting}
-                      className={`w-full pl-4 pr-11 py-3 sm:py-3.5 rounded-2xl border bg-white text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
+                      className={`w-full pl-3.5 pr-10 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl border bg-white text-base sm:text-sm text-[#1A202C] placeholder:text-[#A0AEC0] outline-none transition-all shadow-sm font-medium ${
                         errors.password
                           ? "border-red-400 bg-red-50/20"
                           : "border-[#F0DCB8] focus:border-[#F4A261] focus:ring-4 focus:ring-[#F4A261]/15"
@@ -1027,10 +1027,10 @@ export default function UnifiedAuthCard({
                       type="button"
                       onClick={() => setShowLoginPassword(!showLoginPassword)}
                       disabled={isAuthenticating || isRedirecting}
-                      className="absolute right-3.5 text-[#8C95A6] hover:text-[#191F2D] transition-colors p-1 cursor-pointer"
+                      className="absolute right-2.5 sm:right-3 text-[#8C95A6] hover:text-[#191F2D] transition-colors p-1.5 cursor-pointer"
                       aria-label="Toggle password visibility"
                     >
-                      {showLoginPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                   {errors.password && (
@@ -1043,16 +1043,16 @@ export default function UnifiedAuthCard({
                 <button
                   type="submit"
                   disabled={isAuthenticating || isRedirecting}
-                  className="w-full mt-2 py-3.5 sm:py-4 rounded-2xl bg-[#FF6B6B] hover:bg-[#F95858] text-white font-extrabold text-base shadow-[0_10px_25px_rgba(255,107,107,0.35)] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="w-full mt-2 py-3 sm:py-3.5 md:py-4 rounded-xl sm:rounded-2xl bg-[#FF6B6B] hover:bg-[#F95858] text-white font-extrabold text-sm sm:text-base shadow-[0_10px_25px_rgba(255,107,107,0.35)] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   {isAuthenticating ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
                       <span>Signing in...</span>
                     </>
                   ) : isRedirecting ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
                       <span>Redirecting...</span>
                     </>
                   ) : (
@@ -1062,9 +1062,9 @@ export default function UnifiedAuthCard({
               </form>
 
               {/* Divider */}
-              <div className="relative flex items-center justify-center my-6">
+              <div className="relative flex items-center justify-center my-3.5 sm:my-5">
                 <div className="w-full border-t border-[#E2E8F0]" />
-                <span className="bg-white px-4 text-xs font-semibold text-[#8C95A6] uppercase tracking-wider absolute">
+                <span className="bg-white px-3 sm:px-4 text-[11px] sm:text-xs font-semibold text-[#8C95A6] uppercase tracking-wider absolute">
                   Or Continue With
                 </span>
               </div>
@@ -1077,12 +1077,12 @@ export default function UnifiedAuthCard({
                   onClick={handleGoogleAuth}
                   disabled={isGoogleLoading}
                   title="Sign in with Google"
-                  className="w-12 h-12 rounded-full border border-[#E2E8F0] bg-white hover:bg-gray-50 flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-[#E2E8F0] bg-white hover:bg-gray-50 flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isGoogleLoading ? (
-                    <Loader2 className="w-5 h-5 animate-spin text-[#4285F4]" />
+                    <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin text-[#4285F4]" />
                   ) : (
-                    <svg className="w-5 h-5" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24">
                       <path
                         fill="#4285F4"
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -1105,7 +1105,7 @@ export default function UnifiedAuthCard({
               </div>
 
               {/* Footer Switcher */}
-              <div className="mt-8 text-center text-xs sm:text-sm font-medium text-[#718096]">
+              <div className="mt-3.5 sm:mt-6 text-center text-xs sm:text-sm font-medium text-[#718096]">
                 Don&apos;t have an account?{" "}
                 <button
                   type="button"
@@ -1121,25 +1121,29 @@ export default function UnifiedAuthCard({
   );
 
   const cardContent = (
-    <div className="relative w-full max-w-4xl lg:max-w-5xl bg-white rounded-[32px] sm:rounded-[40px] shadow-[0_25px_80px_rgba(0,0,0,0.18)] border border-[#F5E6E0] overflow-hidden text-[#1E2538] font-sans selection:bg-[#FFD4CB]">
+    <div
+      className={`relative w-full max-w-4xl lg:max-w-5xl bg-white rounded-2xl sm:rounded-[36px] md:rounded-[40px] shadow-[0_25px_80px_rgba(0,0,0,0.18)] border border-[#F5E6E0] overflow-hidden text-[#1E2538] font-sans selection:bg-[#FFD4CB] ${
+        isModal ? "max-h-[92dvh] sm:max-h-none flex flex-col md:block" : ""
+      }`}
+    >
       {onClose && (
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20 text-[#718096] hover:text-[#1A202C] p-2.5 rounded-full bg-white/70 backdrop-blur-md hover:bg-white shadow-sm border border-[#F5E6E0]/60 transition-all cursor-pointer"
+          className="absolute top-3 right-3 sm:top-5 sm:right-5 z-30 text-[#718096] hover:text-[#1A202C] p-2 sm:p-2.5 rounded-full bg-white/80 backdrop-blur-md hover:bg-white shadow-sm border border-[#F5E6E0]/80 transition-all cursor-pointer"
           aria-label="Close"
         >
           <X className="w-5 h-5 sm:w-6 sm:h-6" />
         </button>
       )}
 
-      <div className="grid md:grid-cols-2 items-stretch">
+      <div className={`grid md:grid-cols-2 items-stretch ${isModal ? "max-h-[92dvh] sm:max-h-none overflow-y-auto sm:overflow-visible" : ""}`}>
         {/* Left Column: 50% Equal Proportion Full-Bleed Illustration */}
         <div className="hidden md:block relative w-full h-full min-h-[560px] md:min-h-[600px] lg:min-h-[640px] self-stretch overflow-hidden bg-[#FDCBC7]">
           <AuthMascot className="w-full h-full" />
         </div>
 
         {/* Right Column: 50% Equal Proportion Form */}
-        <div className="flex flex-col justify-center p-6 sm:p-8 md:p-10 lg:p-12">
+        <div className="flex flex-col justify-center px-4 py-5 sm:p-8 md:p-10 lg:p-12">
           {formBody}
         </div>
       </div>
