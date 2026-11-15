@@ -9,7 +9,6 @@ import WhyVantageSection from "@/components/WhyVantageSection";
 import ReviewsSection from "@/components/ReviewsSection";
 import FaqSection from "@/components/FaqSection";
 import Footer from "@/components/Footer";
-import FloatingQuickAction from "@/components/FloatingQuickAction";
 
 export default function HomeClient() {
   return (
@@ -47,8 +46,6 @@ export default function HomeClient() {
       {/* 15. Footer */}
       <Footer />
 
-      {/* 16. Floating Quick Action */}
-      <FloatingQuickAction />
     </div>
   );
 }

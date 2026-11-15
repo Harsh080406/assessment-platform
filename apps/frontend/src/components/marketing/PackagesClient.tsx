@@ -26,7 +26,6 @@ import {
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import FloatingQuickAction from "@/components/FloatingQuickAction";
 import { useAuth } from "@/context/AuthContext";
 
 export default function PackagesClient() {
@@ -984,8 +983,6 @@ export default function PackagesClient() {
       {/* Footer */}
       <Footer />
 
-      {/* Floating Quick Action */}
-      <FloatingQuickAction />
     </div>
   );
 }

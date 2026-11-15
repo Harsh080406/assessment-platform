@@ -3,7 +3,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import StickyStackHowItWorks from "@/components/StickyStackHowItWorks";
-import FloatingQuickAction from "@/components/FloatingQuickAction";
 
 export default function QuestsClient() {
   return (
@@ -16,7 +15,6 @@ export default function QuestsClient() {
       </main>
 
       <Footer />
-      <FloatingQuickAction />
     </div>
   );
 }

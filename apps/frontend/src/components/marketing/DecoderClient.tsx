@@ -4,7 +4,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import StudentParentDecoder from "@/components/StudentParentDecoder";
 import ParentsSection from "@/components/ParentsSection";
-import FloatingQuickAction from "@/components/FloatingQuickAction";
 
 export default function DecoderClient() {
   return (
@@ -20,7 +19,6 @@ export default function DecoderClient() {
       </main>
 
       <Footer />
-      <FloatingQuickAction />
     </div>
   );
 }
