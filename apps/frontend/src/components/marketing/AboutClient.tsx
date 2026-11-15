@@ -4,18 +4,20 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
-  Eye,
   CheckCircle2,
-  Users,
   Lock,
-  Heart,
   Scale,
   TrendingUp,
-  Award,
-  BookOpen,
+  Building2,
+  BookOpenCheck,
   Compass,
-  FileText,
-  MessageSquare,
+  Telescope,
+  Flag,
+  Scan,
+  ScrollText,
+  MessagesSquare,
+  ShieldCheck,
+  HeartHandshake,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
@@ -28,19 +30,19 @@ export default function AboutClient() {
       title: "Leadership practitioners",
       description:
         "Decades inside leading global enterprises assessing and shaping leadership talent.",
-      icon: Users,
+      icon: Building2,
     },
     {
       title: "Academically validated",
       description:
         "Evaluation matrices reviewed and endorsed by distinguished PhD academicians.",
-      icon: BookOpen,
+      icon: BookOpenCheck,
     },
     {
       title: "Early clarity engine",
       description:
         "Equipping students and families with actionable direction years before high-stakes decisions.",
-      icon: Award,
+      icon: Compass,
     },
   ];
 
@@ -86,21 +88,21 @@ export default function AboutClient() {
       title: "Take the assessment",
       description:
         "Students complete four core modules: Spark, Wiring, Horsepower, and Edge in an engaging online format.",
-      icon: FileText,
+      icon: Scan,
     },
     {
       step: "02",
       title: "Receive the Leadership Blueprint",
       description:
         "A multi-dimensional profile mapping behavioral traits, cognitive strengths, and leadership inclinations.",
-      icon: Compass,
+      icon: ScrollText,
     },
     {
       step: "03",
       title: "One-on-one session with parents",
       description:
         "Talk through the report in a dedicated debrief with parents included to turn insights into actionable plans.",
-      icon: MessageSquare,
+      icon: MessagesSquare,
     },
   ];
 
@@ -111,14 +113,20 @@ export default function AboutClient() {
       name: "Integrity",
       description:
         "Unwavering commitment to academic standards and ethical guidance.",
-      icon: Award,
+      icon: ShieldCheck,
+      color: "text-[#FF6B6B]",
+      bg: "bg-gradient-to-br from-[#FFF5F2] to-white",
+      border: "border-[#FED7CC]",
     },
     {
       badge: "Focus",
       name: "Student-first",
       description:
         "Every metric and conversation exists solely to serve the young learner's growth.",
-      icon: Heart,
+      icon: HeartHandshake,
+      color: "text-[#6366F1]",
+      bg: "bg-gradient-to-br from-[#F5F7FF] to-white",
+      border: "border-[#E0E7FE]",
     },
     {
       badge: "Method",
@@ -126,6 +134,9 @@ export default function AboutClient() {
       description:
         "Rooted in psychometric validation rather than arbitrary speculation.",
       icon: Scale,
+      color: "text-[#0284C7]",
+      bg: "bg-gradient-to-br from-[#F0F9FF] to-white",
+      border: "border-[#BAE6FD]",
     },
     {
       badge: "Trust",
@@ -133,6 +144,9 @@ export default function AboutClient() {
       description:
         "Zero third-party monetization or data sharing. Complete family privacy.",
       icon: Lock,
+      color: "text-[#059669]",
+      bg: "bg-gradient-to-br from-[#ECFDF5] to-white",
+      border: "border-[#A7F3D0]",
     },
     {
       badge: "Trajectory",
@@ -140,6 +154,9 @@ export default function AboutClient() {
       description:
         "Highlighting evolving potential and dynamic trajectories, never permanent limits.",
       icon: TrendingUp,
+      color: "text-[#D97706]",
+      bg: "bg-gradient-to-br from-[#FFFBEB] to-white",
+      border: "border-[#FDE68A]",
     },
   ];
 
@@ -182,10 +199,10 @@ export default function AboutClient() {
                 return (
                   <div
                     key={idx}
-                    className="p-6 sm:p-7 flex items-start gap-4 transition-colors hover:bg-[#FAFAF9]"
+                    className="p-6 sm:p-7 flex items-start gap-4 transition-colors hover:bg-[#FAFAF9] group"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-[#F5F5F4] border border-[#E7E5E4] flex items-center justify-center shrink-0 text-[#FF6B6B]">
-                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FFF5F2] to-white border border-[#FED7CC] flex items-center justify-center shrink-0 text-[#FF6B6B] shadow-2xs group-hover:scale-105 group-hover:shadow-xs transition-all duration-300">
+                      <Icon className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
                     </div>
                     <div>
                       <h2 className="text-base font-bold text-[#0F172A] tracking-[-0.01em]">
@@ -342,10 +359,10 @@ export default function AboutClient() {
             {/* Two Equal-Height Cards */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
               {/* Vision Card */}
-              <div className="bg-[#FAFAF9] rounded-2xl border border-[#E7E5E4] p-7 sm:p-9 flex flex-col justify-between hover:shadow-md transition-shadow">
+              <div className="bg-[#FAFAF9] rounded-2xl border border-[#E7E5E4] p-7 sm:p-9 flex flex-col justify-between hover:shadow-md transition-shadow group">
                 <div>
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#E7E5E4] flex items-center justify-center text-[#FF6B6B] mb-5">
-                    <Eye className="w-5 h-5" aria-hidden="true" />
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFF5F2] to-white border border-[#FED7CC] flex items-center justify-center text-[#FF6B6B] mb-5 shadow-2xs group-hover:scale-105 transition-all">
+                    <Telescope className="w-6 h-6 stroke-[1.75]" aria-hidden="true" />
                   </div>
                   <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#FF6B6B]">
                     Vision
@@ -360,10 +377,10 @@ export default function AboutClient() {
               </div>
 
               {/* Mission Card */}
-              <div className="bg-[#FAFAF9] rounded-2xl border border-[#E7E5E4] p-7 sm:p-9 flex flex-col justify-between hover:shadow-md transition-shadow">
+              <div className="bg-[#FAFAF9] rounded-2xl border border-[#E7E5E4] p-7 sm:p-9 flex flex-col justify-between hover:shadow-md transition-shadow group">
                 <div>
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#E7E5E4] flex items-center justify-center text-[#FF6B6B] mb-5">
-                    <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFF5F2] to-white border border-[#FED7CC] flex items-center justify-center text-[#FF6B6B] mb-5 shadow-2xs group-hover:scale-105 transition-all">
+                    <Flag className="w-6 h-6 stroke-[1.75]" aria-hidden="true" />
                   </div>
                   <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#FF6B6B]">
                     Mission
@@ -422,14 +439,14 @@ export default function AboutClient() {
                 return (
                   <div
                     key={idx}
-                    className="bg-white rounded-2xl border border-[#E7E5E4] p-7 sm:p-8 flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
+                    className="bg-white rounded-2xl border border-[#E7E5E4] p-7 sm:p-8 flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 group"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-5">
-                        <div className="w-10 h-10 rounded-xl bg-[#F5F5F4] border border-[#E7E5E4] flex items-center justify-center text-[#FF6B6B]">
-                          <Icon className="w-5 h-5" aria-hidden="true" />
+                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFF5F2] to-white border border-[#FED7CC] flex items-center justify-center text-[#FF6B6B] shadow-2xs group-hover:scale-105 group-hover:shadow-xs transition-all duration-300">
+                          <Icon className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
                         </div>
-                        <span className="text-xs font-bold tracking-widest text-[#64748B] uppercase">
+                        <span className="text-[11px] font-mono font-bold tracking-widest text-[#475569] uppercase bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 rounded-md shadow-2xs">
                           Step {item.step}
                         </span>
                       </div>
@@ -479,11 +496,11 @@ export default function AboutClient() {
                 return (
                   <div
                     key={idx}
-                    className="bg-[#FAFAF9] rounded-2xl border border-[#E7E5E4] p-6 flex flex-col justify-between hover:bg-white hover:shadow-md transition-all duration-200"
+                    className="bg-[#FAFAF9] rounded-2xl border border-[#E7E5E4] p-6 flex flex-col justify-between hover:bg-white hover:shadow-md transition-all duration-200 group"
                   >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-white border border-[#E7E5E4] flex items-center justify-center text-[#FF6B6B] mb-4">
-                        <Icon className="w-5 h-5" aria-hidden="true" />
+                      <div className={`w-11 h-11 rounded-2xl ${val.bg} ${val.border} border flex items-center justify-center ${val.color} mb-4 shadow-2xs group-hover:scale-105 group-hover:shadow-xs transition-all duration-300`}>
+                        <Icon className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
                       </div>
                       <span className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
                         {val.badge}
@@ -517,9 +534,9 @@ export default function AboutClient() {
               <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
 
               <div className="relative z-10 max-w-[720px] mx-auto">
-                {/* Trust Icon */}
-                <div className="w-14 h-14 rounded-2xl bg-[#FFF2EE] border border-[#FED7CC] flex items-center justify-center text-[#FF6B6B] mx-auto mb-6 shadow-2xs">
-                  <Lock className="w-6 h-6" aria-hidden="true" />
+                {/* Trust Seal */}
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-white via-[#FFF8F6] to-[#FFF0EC] border-2 border-[#FED7CC] flex items-center justify-center text-[#FF6B6B] mx-auto mb-6 shadow-sm ring-4 ring-[#FF6B6B]/10">
+                  <ShieldCheck className="w-7 h-7 stroke-[1.75]" aria-hidden="true" />
                 </div>
 
                 <h2
