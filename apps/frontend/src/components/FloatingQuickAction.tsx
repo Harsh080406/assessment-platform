@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Layers } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function FloatingQuickAction() {
@@ -32,16 +32,28 @@ export default function FloatingQuickAction() {
         >
           <Link
             href="/packages"
-            className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#0F172A] text-white font-extrabold text-xs sm:text-sm border border-[#334155] shadow-lg hover:bg-black hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.98] group"
+            aria-label="View Career Vantage Packages"
+            className="flex items-center gap-3 pl-2.5 pr-3.5 py-2 rounded-2xl bg-[#0F172A]/95 hover:bg-[#0F172A] backdrop-blur-md text-white border border-slate-700/60 shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.98] group"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#FF6B6B] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Sparkles className="w-4 h-4 stroke-[2.2] text-white" />
+            {/* Bespoke Tier Emblem */}
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF6B6B] to-[#F43F5E] text-white flex items-center justify-center shrink-0 shadow-sm border border-white/20 group-hover:scale-105 transition-transform">
+              <Layers className="w-[18px] h-[18px] stroke-[1.75] text-white" />
             </div>
+
+            {/* Typography */}
             <div className="flex flex-col text-left">
-              <span className="leading-tight text-xs sm:text-sm text-white font-extrabold">The Packages</span>
-              <span className="text-[10px] text-zinc-300 font-bold">Discover, Decode &amp; Design</span>
+              <span className="leading-tight text-[13px] text-white font-extrabold tracking-tight">
+                The Packages
+              </span>
+              <span className="text-[11px] text-slate-300 font-medium leading-tight">
+                Discover • Decode • Design
+              </span>
             </div>
-            <ArrowRight className="w-4 h-4 stroke-[2.5] text-white group-hover:translate-x-1 transition-transform" />
+
+            {/* Subtle Right Arrow Indicator */}
+            <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-slate-300 group-hover:bg-[#FF6B6B] group-hover:text-white transition-all ml-1">
+              <ArrowRight className="w-3.5 h-3.5 stroke-[2] group-hover:translate-x-0.5 transition-transform" />
+            </div>
           </Link>
         </motion.div>
       )}
