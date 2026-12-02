@@ -378,6 +378,18 @@ export async function getStaffSubmissionDetailAction(attemptId: string) {
       toStaffSectionDTO(sec, responseMap)
     );
 
+    const buildPreviewUrl = (reportId: string, fileReference: string): string => {
+      if (fileReference.startsWith("http") || fileReference.startsWith("/")) {
+        return fileReference;
+      }
+      try {
+        const signed = StorageService.generateSignedUrl(fileReference, 120);
+        return `${signed}&reportId=${encodeURIComponent(reportId)}`;
+      } catch {
+        return `/api/reports/download?reportId=${encodeURIComponent(reportId)}`;
+      }
+    };
+
     const reports = (attempt.reports || []).map((rep) => ({
       id: rep.id,
       version: rep.version,
@@ -388,7 +400,7 @@ export async function getStaffSubmissionDetailAction(attemptId: string) {
       uploadedAt: rep.uploadedAt.toISOString(),
       approvedBy: rep.approvedBy || null,
       publishedAt: rep.publishedAt ? rep.publishedAt.toISOString() : null,
-      previewUrl: StorageService.generateSignedUrl(rep.fileReference, 60),
+      previewUrl: buildPreviewUrl(rep.id, rep.fileReference),
     }));
 
     return {
@@ -565,7 +577,16 @@ export async function uploadSubmissionReportAction(
       result: AuditResult.SUCCESS,
     });
 
-    const previewUrl = StorageService.generateSignedUrl(stored.fileReference, 60);
+    let previewUrl = `/api/reports/download?reportId=${encodeURIComponent(report.id)}`;
+    if (stored.fileReference.startsWith("http") || stored.fileReference.startsWith("/")) {
+      previewUrl = stored.fileReference;
+    } else {
+      try {
+        previewUrl = `${StorageService.generateSignedUrl(stored.fileReference, 120)}&reportId=${encodeURIComponent(report.id)}`;
+      } catch {
+        // fallback to reportId lookup
+      }
+    }
 
     revalidatePath(`/portal`);
     revalidatePath(`/portal/needs-revision`);
