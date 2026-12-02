@@ -621,30 +621,30 @@ export default function StaffSubmissionsClient({
           </div>
         )}
 
-        {/* 4. Table (Desktop / Tablet >= 768px): No Horizontal Scroll at 1024px+ */}
+        {/* 4. Table (Desktop / Tablet >= 768px): Fits cleanly without clipping Actions */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
-                <th scope="col" className="py-3 px-4 font-semibold">
+                <th scope="col" className="py-3 pl-4 pr-3 font-semibold">
                   Candidate
                 </th>
-                <th scope="col" className="py-3 px-3 font-semibold">
+                <th scope="col" className="py-3 px-2.5 font-semibold">
                   Assessment
                 </th>
-                <th scope="col" className="py-3 px-3 font-semibold">
+                <th scope="col" className="py-3 px-2.5 font-semibold whitespace-nowrap">
                   Status
                 </th>
-                <th scope="col" className="py-3 px-3 font-semibold">
+                <th scope="col" className="py-3 px-2.5 font-semibold whitespace-nowrap">
                   SLA
                 </th>
-                <th scope="col" className="py-3 px-3 font-semibold">
+                <th scope="col" className="py-3 px-2.5 font-semibold whitespace-nowrap">
                   Submitted
                 </th>
-                <th scope="col" className="py-3 px-3 font-semibold">
+                <th scope="col" className="py-3 px-2.5 font-semibold whitespace-nowrap">
                   Assigned To
                 </th>
-                <th scope="col" className="py-3 px-4 text-right font-semibold">
+                <th scope="col" className="py-3 pl-2.5 pr-4 text-right font-semibold whitespace-nowrap">
                   Action
                 </th>
               </tr>
@@ -697,78 +697,90 @@ export default function StaffSubmissionsClient({
                       className="hover:bg-slate-50/70 transition-colors group"
                     >
                       {/* 1. Candidate Cell */}
-                      <td className="py-3.5 px-4 min-w-[180px]">
-                        <div className="font-semibold text-[#0F172A] leading-snug">
-                          {sub.studentName}
-                        </div>
-                        <div className="text-[11px] text-[#64748B] space-y-0.5 mt-0.5">
-                          {showEmail && <div className="truncate">{sub.studentEmail}</div>}
-                          <div className="truncate">{schoolGrade}</div>
+                      <td className="py-3.5 pl-4 pr-3">
+                        <div className="max-w-[185px] xl:max-w-[215px]">
+                          <div className="font-semibold text-[#0F172A] leading-snug truncate" title={sub.studentName}>
+                            {sub.studentName}
+                          </div>
+                          <div className="text-[11px] text-[#64748B] space-y-0.5 mt-0.5">
+                            {showEmail && (
+                              <div className="truncate" title={sub.studentEmail || undefined}>
+                                {sub.studentEmail}
+                              </div>
+                            )}
+                            <div className="truncate" title={schoolGrade || undefined}>
+                              {schoolGrade}
+                            </div>
+                          </div>
                         </div>
                       </td>
 
                       {/* 2. Assessment Cell */}
-                      <td className="py-3.5 px-3 min-w-[150px] max-w-[200px]">
-                        <div
-                          className="font-medium text-[#1E293B] truncate"
-                          title={sub.assessmentTitle}
-                        >
-                          {sub.assessmentTitle}
+                      <td className="py-3.5 px-2.5">
+                        <div className="max-w-[140px] xl:max-w-[175px]">
+                          <div
+                            className="font-medium text-[#1E293B] truncate"
+                            title={sub.assessmentTitle}
+                          >
+                            {sub.assessmentTitle}
+                          </div>
+                          <span className="text-[10px] text-[#94A3B8] font-mono">
+                            v{sub.assessmentVersion}
+                          </span>
                         </div>
-                        <span className="text-[10px] text-[#94A3B8] font-mono">
-                          v{sub.assessmentVersion}
-                        </span>
                       </td>
 
                       {/* 3. Status Cell */}
-                      <td className="py-3.5 px-3 whitespace-nowrap">
+                      <td className="py-3.5 px-2.5 whitespace-nowrap">
                         {renderStatusBadge(sub.status, sub.latestReportStatus)}
                       </td>
 
                       {/* 4. SLA Cell */}
-                      <td className="py-3.5 px-3 whitespace-nowrap">
+                      <td className="py-3.5 px-2.5 whitespace-nowrap">
                         <SlaBadge submittedAt={sub.submittedAt} slaDays={slaDays} />
                       </td>
 
                       {/* 5. Submitted Date */}
-                      <td className="py-3.5 px-3 whitespace-nowrap text-[#64748B] tabular-nums">
+                      <td className="py-3.5 px-2.5 whitespace-nowrap text-[#64748B] tabular-nums">
                         <span title={sub.submittedAt || undefined}>
                           {formatCleanDate(sub.submittedAt)}
                         </span>
                       </td>
 
                       {/* 6. Assigned To */}
-                      <td className="py-3.5 px-3 whitespace-nowrap text-xs">
+                      <td className="py-3.5 px-2.5 whitespace-nowrap text-xs">
                         {sub.assignedStaffName ? (
-                          <span
-                            className={
+                          <div
+                            className={`max-w-[110px] xl:max-w-[130px] truncate ${
                               isClaimedByMe ? "font-semibold text-indigo-700" : "text-[#475569]"
-                            }
+                            }`}
+                            title={isClaimedByMe ? "You" : sub.assignedStaffName}
                           >
                             {isClaimedByMe ? "You" : sub.assignedStaffName}
-                          </span>
+                          </div>
                         ) : (
                           <span className="text-[#94A3B8] font-normal">Unclaimed</span>
                         )}
                       </td>
 
                       {/* 7. Action Cell */}
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="py-3.5 pl-2.5 pr-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5 flex-nowrap">
                           <a
                             href={`/api/staff/export-answers/${sub.id}`}
                             download
                             title="Download candidate answers (Module-Wise Excel)"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
+                            aria-label="Download candidate answers Excel"
+                            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer shrink-0"
                           >
                             <FileSpreadsheet className="w-3.5 h-3.5" />
-                            <span className="hidden xl:inline">Excel</span>
+                            <span className="hidden 2xl:inline">Excel</span>
                           </a>
 
                           {sub.status === AttemptStatus.PUBLISHED ? (
                             <Link
                               href={`/portal/review/${sub.id}`}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0F172A] hover:bg-slate-100 border border-[#E2E8F0] transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#0F172A] hover:bg-slate-100 border border-[#E2E8F0] transition-colors shrink-0"
                             >
                               <span>View Report</span>
                             </Link>
@@ -777,14 +789,14 @@ export default function StaffSubmissionsClient({
                               type="button"
                               disabled={isClaiming}
                               onClick={() => handleClaim(sub.id)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#CBD5E1] hover:border-[#4F46E5] text-[#0F172A] hover:text-[#4F46E5] transition-all cursor-pointer shadow-2xs disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#CBD5E1] hover:border-[#4F46E5] text-[#0F172A] hover:text-[#4F46E5] transition-all cursor-pointer shadow-2xs disabled:opacity-50 shrink-0"
                             >
                               <span>{isClaiming ? "Claiming..." : "Claim"}</span>
                             </button>
                           ) : (
                             <Link
                               href={`/portal/review/${sub.id}`}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] hover:bg-slate-800 text-white transition-all shadow-2xs"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] hover:bg-slate-800 text-white transition-all shadow-2xs shrink-0"
                             >
                               <span>Evaluate</span>
                               <ArrowRight className="w-3.5 h-3.5" />
@@ -862,9 +874,9 @@ export default function StaffSubmissionsClient({
                     <div className="font-medium text-[#1E293B] truncate">
                       {sub.assessmentTitle} <span className="font-mono text-[10px] text-slate-400">v{sub.assessmentVersion}</span>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-500">
-                      <span>{schoolGrade}</span>
-                      <span className="tabular-nums">Sub: {formatCleanDate(sub.submittedAt)}</span>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                      <span className="truncate">{schoolGrade}</span>
+                      <span className="tabular-nums shrink-0">Sub: {formatCleanDate(sub.submittedAt)}</span>
                     </div>
                     <div className="text-[11px]">
                       Assigned:{" "}
