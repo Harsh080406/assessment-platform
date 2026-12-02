@@ -282,31 +282,31 @@ export default function AdminReportsClient({ initialReports }: AdminReportsClien
           <>
             {/* Desktop Table View (>=768px) */}
             <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left border-collapse table-fixed">
+              <table className="w-full min-w-[920px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                    <th className="py-3 px-4 w-[28%]">Candidate</th>
+                    <th className="py-3 px-4 w-[24%]">Candidate</th>
                     <th className="py-3 px-4 w-[24%]">Assessment & Version</th>
-                    <th className="py-3 px-4 w-[16%]">Evaluator</th>
-                    <th className="py-3 px-4 w-[14%]">Status</th>
-                    <th className="py-3 px-4 w-[18%] text-right">Actions</th>
+                    <th className="py-3 px-4 w-[18%]">Evaluator</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Status</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9] text-xs">
                   {paginatedReports.map((r) => (
                     <tr key={r.id} className="hover:bg-[#F8FAFC] transition-colors">
                       {/* Candidate */}
-                      <td className="py-3.5 px-4">
-                        <div className="font-bold text-[#0F172A] truncate">
+                      <td className="py-3.5 px-4 max-w-[230px]">
+                        <div className="font-bold text-[#0F172A] truncate" title={r.studentName}>
                           {r.studentName}
                         </div>
-                        <div className="text-[11px] text-[#64748B] truncate font-mono">
+                        <div className="text-[11px] text-[#64748B] truncate font-mono" title={r.studentEmail || ""}>
                           {r.studentEmail || "—"}
                         </div>
                       </td>
 
                       {/* Assessment */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 max-w-[240px]">
                         <div className="font-semibold text-[#0F172A] truncate" title={r.assessmentTitle}>
                           {r.assessmentTitle}
                         </div>
@@ -316,7 +316,7 @@ export default function AdminReportsClient({ initialReports }: AdminReportsClien
                             <button
                               type="button"
                               onClick={() => setHistoryModalReport(r)}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline whitespace-nowrap cursor-pointer"
                             >
                               <History className="w-3 h-3" />
                               <span>{pluralize(r.versionHistory.length, "version", "versions")}</span>
@@ -326,9 +326,11 @@ export default function AdminReportsClient({ initialReports }: AdminReportsClien
                       </td>
 
                       {/* Evaluator */}
-                      <td className="py-3.5 px-4 text-[#475569]">
-                        <div className="font-semibold truncate">{r.uploadedBy}</div>
-                        <div className="text-[11px] text-[#64748B] tabular-nums">
+                      <td className="py-3.5 px-4 max-w-[180px] text-[#475569]">
+                        <div className="font-semibold truncate" title={r.uploadedBy}>
+                          {r.uploadedBy}
+                        </div>
+                        <div className="text-[11px] text-[#64748B] tabular-nums whitespace-nowrap">
                           {new Date(r.uploadedAt).toLocaleDateString("en-US", {
                             month: "short",
                             day: "numeric",
@@ -338,16 +340,16 @@ export default function AdminReportsClient({ initialReports }: AdminReportsClien
                       </td>
 
                       {/* Status */}
-                      <td className="py-3.5 px-4">{renderStatusPill(r.status)}</td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">{renderStatusPill(r.status)}</td>
 
                       {/* Actions */}
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5 flex-nowrap">
                           {/* Preview PDF */}
                           <button
                             type="button"
                             onClick={() => setPreviewingReport(r)}
-                            className="p-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] transition-colors"
+                            className="p-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] transition-colors shrink-0 cursor-pointer"
                             title="Preview PDF Document"
                             aria-label="Preview PDF"
                           >
@@ -360,7 +362,7 @@ export default function AdminReportsClient({ initialReports }: AdminReportsClien
                               type="button"
                               onClick={() => handleApprove(r.id)}
                               disabled={isPending}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold text-xs transition-colors"
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold text-xs transition-colors shrink-0 cursor-pointer disabled:opacity-50"
                             >
                               Approve
                             </button>
@@ -376,7 +378,7 @@ export default function AdminReportsClient({ initialReports }: AdminReportsClien
                                 setRejectComment("");
                               }}
                               disabled={isPending}
-                              className="px-2.5 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-semibold text-xs transition-colors"
+                              className="px-2.5 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-semibold text-xs transition-colors shrink-0 cursor-pointer disabled:opacity-50"
                             >
                               Reject
                             </button>
@@ -389,7 +391,7 @@ export default function AdminReportsClient({ initialReports }: AdminReportsClien
                               type="button"
                               onClick={() => handlePublish(r.id)}
                               disabled={isPending}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors shrink-0 cursor-pointer disabled:opacity-50"
                             >
                               <Sparkles className="w-3.5 h-3.5" />
                               <span>Publish</span>
@@ -397,7 +399,7 @@ export default function AdminReportsClient({ initialReports }: AdminReportsClien
                           )}
 
                           {r.status === ReportStatus.PUBLISHED && (
-                            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 shrink-0">
                               Live
                             </span>
                           )}
@@ -532,29 +534,38 @@ export default function AdminReportsClient({ initialReports }: AdminReportsClien
               </button>
             </div>
 
-            <div className="flex-1 bg-[#F8FAFC] p-2 min-h-[460px]">
+            <div className="bg-[#F8FAFC] p-2 h-[70vh] sm:h-[75vh]">
               <iframe
                 src={previewingReport.previewUrl}
-                className="w-full h-full min-h-[460px] rounded-lg border border-[#E2E8F0] bg-white"
+                className="w-full h-full rounded-lg border border-[#E2E8F0] bg-white"
                 title="Report PDF Preview"
               />
             </div>
 
-            <div className="p-3.5 border-t border-[#E2E8F0] bg-white flex items-center justify-between">
-              <a
-                href={previewingReport.previewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-semibold text-[#4F46E5] hover:underline flex items-center gap-1"
-              >
-                <span>Open PDF in new tab</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+            <div className="p-3.5 border-t border-[#E2E8F0] bg-white flex items-center justify-between gap-3">
+              <div className="flex items-center gap-4">
+                <a
+                  href={previewingReport.previewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-semibold text-[#4F46E5] hover:underline flex items-center gap-1"
+                >
+                  <span>Open PDF in new tab</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={previewingReport.previewUrl}
+                  download={`${previewingReport.studentName.replace(/[^a-zA-Z0-9_-]/g, "_")}_v${previewingReport.version}.pdf`}
+                  className="text-xs font-semibold text-[#0F172A] hover:underline"
+                >
+                  Download PDF
+                </a>
+              </div>
 
               <button
                 type="button"
                 onClick={() => setPreviewingReport(null)}
-                className="px-4 py-2 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded-xl text-xs font-semibold transition-colors"
+                className="px-4 py-2 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
               >
                 Close Preview
               </button>
@@ -663,9 +674,31 @@ export default function AdminReportsClient({ initialReports }: AdminReportsClien
                   key={ver.id}
                   className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-xs space-y-1.5"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-[#0F172A]">Version v{ver.version}.0</span>
-                    {renderStatusPill(ver.status)}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setHistoryModalReport(null);
+                          setPreviewingReport({
+                            ...historyModalReport,
+                            id: ver.id,
+                            version: ver.version,
+                            status: ver.status,
+                            uploadedBy: ver.uploadedBy,
+                            uploadedAt: ver.uploadedAt,
+                            fileReference: ver.fileReference,
+                            previewUrl: ver.previewUrl,
+                          });
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>Preview</span>
+                      </button>
+                      {renderStatusPill(ver.status)}
+                    </div>
                   </div>
                   <div className="text-[11px] text-[#64748B]">
                     Uploaded by {ver.uploadedBy} on{" "}

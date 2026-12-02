@@ -223,8 +223,8 @@ export default async function StudentResultsPage() {
                   <div className="shrink-0 flex items-center gap-3 w-full md:w-auto pt-2 md:pt-0 border-t md:border-t-0 border-[#F1F5F9]">
                     {isPublished && attempt.reports?.[0] ? (
                       <a
-                        href={`/api/reports/download?fileReference=${encodeURIComponent(
-                          attempt.reports[0].fileReference
+                        href={`/api/reports/download?reportId=${encodeURIComponent(
+                          attempt.reports[0].id
                         )}`}
                         target="_blank"
                         rel="noreferrer"

@@ -35,19 +35,19 @@ function getS3Config(): S3Config | null {
     return cachedS3Config;
   }
 
-  const endpoint =
-    process.env.S3_ENDPOINT ||
-    (process.env.R2_ACCOUNT_ID
-      ? `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
-      : "");
+  const r2AccountId = process.env.R2_ACCOUNT_ID?.trim();
+  const endpoint = (
+    process.env.S3_ENDPOINT?.trim() ||
+    (r2AccountId ? `https://${r2AccountId}.r2.cloudflarestorage.com` : "")
+  ).replace(/\/$/, "");
   const accessKeyId =
-    process.env.S3_ACCESS_KEY_ID || process.env.R2_ACCESS_KEY_ID;
+    process.env.S3_ACCESS_KEY_ID?.trim() || process.env.R2_ACCESS_KEY_ID?.trim();
   const secretAccessKey =
-    process.env.S3_SECRET_ACCESS_KEY || process.env.R2_SECRET_ACCESS_KEY;
+    process.env.S3_SECRET_ACCESS_KEY?.trim() || process.env.R2_SECRET_ACCESS_KEY?.trim();
   const bucketName =
-    process.env.S3_BUCKET_NAME || process.env.R2_BUCKET_NAME;
-  const region = process.env.S3_REGION || "auto";
-  const publicUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, "");
+    process.env.S3_BUCKET_NAME?.trim() || process.env.R2_BUCKET_NAME?.trim();
+  const region = process.env.S3_REGION?.trim() || "auto";
+  const publicUrl = process.env.R2_PUBLIC_URL?.trim().replace(/\/$/, "");
 
   if (!endpoint || !accessKeyId || !secretAccessKey || !bucketName) {
     cachedS3Config = null;
@@ -150,38 +150,107 @@ export class StorageService {
   }
 
   /**
-   * Retrieve report file buffer from Cloudflare R2 or local fallback
+   * Retrieve report file buffer from Cloudflare R2, R2 public URL fallback, or local fallback
    */
   public static async getReportBuffer(fileReference: string): Promise<Buffer | null> {
-    const s3 = getS3Config();
+    if (!fileReference) return null;
 
-    if (s3) {
+    // 1. Direct external URL reference
+    if (fileReference.startsWith("http://") || fileReference.startsWith("https://")) {
       try {
-        const key = fileReference.startsWith("reports/") ? fileReference : `reports/${fileReference}`;
-        const res = await s3.client.send(
-          new GetObjectCommand({
-            Bucket: s3.bucketName,
-            Key: key,
-          })
-        );
-
-        if (res.Body) {
-          const bytes = await res.Body.transformToByteArray();
-          return Buffer.from(bytes);
+        const res = await fetch(fileReference, { cache: "no-store" });
+        if (res.ok) {
+          return Buffer.from(await res.arrayBuffer());
         }
-      } catch (err: any) {
-        if (err?.name !== "NoSuchKey" && err?.code !== "NoSuchKey") {
-          console.warn("[Storage] R2 getReportBuffer warning:", err);
+      } catch (err) {
+        console.warn("[Storage] Direct URL fetch warning:", err);
+      }
+      return null;
+    }
+
+    // 2. Local /public path reference (e.g. /docs/sample.pdf)
+    if (fileReference.startsWith("/")) {
+      const publicDirs = [
+        path.resolve(process.cwd(), "public"),
+        path.resolve(process.cwd(), "apps", "frontend", "public"),
+      ];
+      for (const pubDir of publicDirs) {
+        const candidate = path.resolve(pubDir, fileReference.slice(1));
+        if (candidate.startsWith(pubDir) && fs.existsSync(candidate)) {
+          return fs.promises.readFile(candidate);
         }
       }
     }
 
-    // Local filesystem fallback
-    const uploadDir = getUploadDir("reports");
+    const s3 = getS3Config();
+    const prefixedKey = fileReference.startsWith("reports/")
+      ? fileReference
+      : `reports/${fileReference}`;
+    const candidateKeys = Array.from(new Set([prefixedKey, fileReference]));
+
+    // 3. Private S3 / Cloudflare R2 via SDK
+    if (s3) {
+      for (const key of candidateKeys) {
+        try {
+          const res = await s3.client.send(
+            new GetObjectCommand({
+              Bucket: s3.bucketName,
+              Key: key,
+            })
+          );
+
+          if (res.Body) {
+            if (typeof res.Body.transformToByteArray === "function") {
+              const bytes = await res.Body.transformToByteArray();
+              return Buffer.from(bytes);
+            }
+            const chunks: Uint8Array[] = [];
+            for await (const chunk of res.Body as AsyncIterable<Uint8Array>) {
+              chunks.push(chunk);
+            }
+            return Buffer.concat(chunks);
+          }
+        } catch (err: any) {
+          if (err?.name !== "NoSuchKey" && err?.code !== "NoSuchKey") {
+            console.warn("[Storage] R2 getReportBuffer warning:", err);
+          }
+        }
+      }
+    }
+
+    // 4. R2 public URL fallback (helps if deployment lacks S3 API credentials or S3 call fails)
+    const publicUrl = s3?.publicUrl || process.env.R2_PUBLIC_URL?.trim().replace(/\/$/, "");
+    if (publicUrl) {
+      for (const key of candidateKeys) {
+        try {
+          const encodedKey = key
+            .split("/")
+            .map((seg) => encodeURIComponent(seg))
+            .join("/");
+          const res = await fetch(`${publicUrl}/${encodedKey}`, { cache: "no-store" });
+          if (res.ok) {
+            return Buffer.from(await res.arrayBuffer());
+          }
+        } catch (err) {
+          console.warn("[Storage] R2 public URL fallback warning:", err);
+        }
+      }
+    }
+
+    // 5. Local filesystem fallback across possible workspace/cwd roots
     const safeRef = path.basename(fileReference);
-    const filePath = path.join(uploadDir, safeRef);
-    if (fs.existsSync(filePath)) {
-      return fs.promises.readFile(filePath);
+    const candidateDirs = [
+      getUploadDir("reports"),
+      path.resolve(process.cwd(), "uploads", "reports"),
+      path.resolve(process.cwd(), "apps", "frontend", "uploads", "reports"),
+      path.resolve(process.cwd(), "apps", "backend", "uploads", "reports"),
+      path.resolve(process.cwd(), "..", "backend", "uploads", "reports"),
+    ];
+    for (const dir of candidateDirs) {
+      const filePath = path.join(dir, safeRef);
+      if (fs.existsSync(filePath)) {
+        return fs.promises.readFile(filePath);
+      }
     }
 
     return null;
@@ -339,6 +408,11 @@ export class StorageService {
     }
     const secret = process.env.AUTH_SECRET || process.env.JWT_SECRET || "aurapath-storage-signing-secret";
     const expectedSig = crypto.createHmac("sha256", secret).update(`${fileReference}:${expiresAt}`).digest("hex");
-    return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig));
+    const sigBuf = Buffer.from(sig);
+    const expectedBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expectedBuf.length) {
+      return false;
+    }
+    return crypto.timingSafeEqual(sigBuf, expectedBuf);
   }
 }

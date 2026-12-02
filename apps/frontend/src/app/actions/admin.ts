@@ -153,6 +153,50 @@ export async function getAdminReportQueueAction(statusFilter: string = "ALL"): P
       orderBy: { uploadedAt: "desc" },
     });
 
+    // Resolve uploader user IDs (staff/admin) to display name or email
+    const uploaderIds = Array.from(
+      new Set(
+        reports.flatMap((r) => [
+          r.uploadedBy,
+          ...(r.attempt.reports || []).map((v) => v.uploadedBy),
+        ])
+      )
+    ).filter(Boolean);
+
+    const uploaderUsers =
+      uploaderIds.length > 0
+        ? await prisma.user.findMany({
+            where: { id: { in: uploaderIds } },
+            select: {
+              id: true,
+              email: true,
+              studentProfile: {
+                select: { firstName: true, lastName: true },
+              },
+            },
+          })
+        : [];
+
+    const uploaderLabelMap = new Map<string, string>();
+    for (const u of uploaderUsers) {
+      const fullName = u.studentProfile
+        ? `${u.studentProfile.firstName} ${u.studentProfile.lastName}`.trim()
+        : "";
+      uploaderLabelMap.set(u.id, fullName || u.email || u.id);
+    }
+
+    const buildPreviewUrl = (reportId: string, fileReference: string): string => {
+      if (fileReference.startsWith("http") || fileReference.startsWith("/")) {
+        return fileReference;
+      }
+      try {
+        const signed = StorageService.generateSignedUrl(fileReference, 120);
+        return `${signed}&reportId=${encodeURIComponent(reportId)}`;
+      } catch {
+        return `/api/reports/download?reportId=${encodeURIComponent(reportId)}`;
+      }
+    };
+
     const formattedReports = await Promise.all(
       reports.map(async (r) => {
         const studentProfile = r.attempt.user.studentProfile;
@@ -160,26 +204,17 @@ export async function getAdminReportQueueAction(statusFilter: string = "ALL"): P
           ? `${studentProfile.firstName} ${studentProfile.lastName}`.trim()
           : r.attempt.user.email || "Candidate";
 
-        let previewUrl = `/api/reports/download?reportId=${r.id}`;
-        if (r.fileReference.startsWith("http") || r.fileReference.startsWith("/")) {
-          previewUrl = r.fileReference;
-        } else {
-          try {
-            previewUrl = StorageService.generateSignedUrl(r.fileReference);
-          } catch {
-            // fallback
-          }
-        }
+        const previewUrl = buildPreviewUrl(r.id, r.fileReference);
 
         const versionHistory = (r.attempt.reports || []).map((v) => ({
           id: v.id,
           version: v.version,
-          uploadedBy: v.uploadedBy,
+          uploadedBy: uploaderLabelMap.get(v.uploadedBy) || v.uploadedBy,
           uploadedAt: v.uploadedAt.toISOString(),
           status: v.status,
           rejectionReason: v.rejectionReason,
           fileReference: v.fileReference,
-          previewUrl: `/api/reports/download?reportId=${v.id}`,
+          previewUrl: buildPreviewUrl(v.id, v.fileReference),
         }));
 
         return {
@@ -192,7 +227,7 @@ export async function getAdminReportQueueAction(statusFilter: string = "ALL"): P
           fileReference: r.fileReference,
           version: r.version,
           status: r.status,
-          uploadedBy: r.uploadedBy,
+          uploadedBy: uploaderLabelMap.get(r.uploadedBy) || r.uploadedBy,
           approvedBy: r.approvedBy,
           uploadedAt: r.uploadedAt.toISOString(),
           publishedAt: r.publishedAt ? r.publishedAt.toISOString() : null,
