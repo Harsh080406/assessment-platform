@@ -51,29 +51,49 @@ export async function getAdminDashboardStatsAction(): Promise<
   try {
     await verifyAdminSession();
 
-    const [
-      totalStudents,
-      totalAttempts,
-      pendingReviews,
-      reportsPendingApproval,
-      reportsPublished,
-      totalStaff,
-    ] = await Promise.all([
-      prisma.user.count({ where: { role: UserRole.STUDENT } }),
-      prisma.assessmentAttempt.count(),
-      prisma.assessmentAttempt.count({
-        where: {
-          status: {
-            in: [AttemptStatus.SUBMITTED, AttemptStatus.UNDER_REVIEW],
-          },
-        },
+    const [userRoleCounts, attemptStatusCounts, reportStatusCounts] = await Promise.all([
+      prisma.user.groupBy({
+        by: ["role"],
+        _count: { _all: true },
       }),
-      prisma.report.count({ where: { status: ReportStatus.PENDING_APPROVAL } }),
-      prisma.report.count({ where: { status: ReportStatus.PUBLISHED } }),
-      prisma.user.count({
-        where: { role: { in: [UserRole.STAFF, UserRole.ADMIN] } },
+      prisma.assessmentAttempt.groupBy({
+        by: ["status"],
+        _count: { _all: true },
+      }),
+      prisma.report.groupBy({
+        by: ["status"],
+        where: {
+          status: { in: [ReportStatus.PENDING_APPROVAL, ReportStatus.PUBLISHED] },
+        },
+        _count: { _all: true },
       }),
     ]);
+
+    let totalStudents = 0;
+    let totalStaff = 0;
+    for (const row of userRoleCounts) {
+      if (row.role === UserRole.STUDENT) totalStudents += row._count._all;
+      if (row.role === UserRole.STAFF || row.role === UserRole.ADMIN) totalStaff += row._count._all;
+    }
+
+    let totalAttempts = 0;
+    let pendingReviews = 0;
+    for (const row of attemptStatusCounts) {
+      totalAttempts += row._count._all;
+      if (
+        row.status === AttemptStatus.SUBMITTED ||
+        row.status === AttemptStatus.UNDER_REVIEW
+      ) {
+        pendingReviews += row._count._all;
+      }
+    }
+
+    let reportsPendingApproval = 0;
+    let reportsPublished = 0;
+    for (const row of reportStatusCounts) {
+      if (row.status === ReportStatus.PENDING_APPROVAL) reportsPendingApproval += row._count._all;
+      if (row.status === ReportStatus.PUBLISHED) reportsPublished += row._count._all;
+    }
 
     return {
       success: true,
@@ -612,65 +632,103 @@ export async function getAdminStaffWorkloadAction(): Promise<
   try {
     await verifyAdminSession();
 
-    const staffUsers = await prisma.user.findMany({
-      where: {
-        role: { in: [UserRole.STAFF, UserRole.ADMIN] },
-      },
-      include: {
-        studentProfile: true,
-        staffProfile: true,
-      },
-      orderBy: { createdAt: "desc" },
+    const [staffUsers, reportCounts] = await Promise.all([
+      prisma.user.findMany({
+        where: {
+          role: { in: [UserRole.STAFF, UserRole.ADMIN] },
+        },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          status: true,
+          createdAt: true,
+          studentProfile: {
+            select: {
+              firstName: true,
+              lastName: true,
+              address: true,
+              country: true,
+              avatarUrl: true,
+            },
+          },
+          staffProfile: {
+            select: {
+              specialty: true,
+              address: true,
+              active: true,
+              available: true,
+            },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.report.groupBy({
+        by: ["uploadedBy", "status"],
+        where: {
+          status: {
+            in: [ReportStatus.PENDING_APPROVAL, ReportStatus.APPROVED, ReportStatus.PUBLISHED],
+          },
+        },
+        _count: { _all: true },
+      }),
+    ]);
+
+    const activeCountMap = new Map<string, number>();
+    const publishedCountMap = new Map<string, number>();
+    for (const row of reportCounts) {
+      if (row.status === ReportStatus.PENDING_APPROVAL || row.status === ReportStatus.APPROVED) {
+        activeCountMap.set(
+          row.uploadedBy,
+          (activeCountMap.get(row.uploadedBy) || 0) + row._count._all
+        );
+      } else if (row.status === ReportStatus.PUBLISHED) {
+        publishedCountMap.set(
+          row.uploadedBy,
+          (publishedCountMap.get(row.uploadedBy) || 0) + row._count._all
+        );
+      }
+    }
+
+    const formatted = staffUsers.map((u) => {
+      const firstName = u.studentProfile?.firstName || u.email?.split("@")[0] || "Staff";
+      const lastName = u.studentProfile?.lastName || "";
+      const name = u.studentProfile
+        ? `${u.studentProfile.firstName} ${u.studentProfile.lastName}`.trim()
+        : u.email?.split("@")[0] || "Staff Member";
+
+      const address =
+        u.staffProfile?.address ||
+        u.studentProfile?.address ||
+        u.studentProfile?.country ||
+        null;
+
+      const uploaderKey = u.email || u.id;
+      const activeReviewsCount =
+        (activeCountMap.get(uploaderKey) || 0) +
+        (u.email && u.id !== u.email ? activeCountMap.get(u.id) || 0 : 0);
+      const publishedCount =
+        (publishedCountMap.get(uploaderKey) || 0) +
+        (u.email && u.id !== u.email ? publishedCountMap.get(u.id) || 0 : 0);
+
+      return {
+        id: u.id,
+        name,
+        firstName,
+        lastName,
+        email: u.email,
+        role: u.role,
+        status: u.status,
+        specialty: u.staffProfile?.specialty || "Certified Psychometric Evaluator",
+        address,
+        activeReviewsCount,
+        publishedCount,
+        createdAt: u.createdAt.toISOString(),
+        active: u.staffProfile ? u.staffProfile.active : true,
+        available: u.staffProfile ? u.staffProfile.available : true,
+        avatarUrl: u.studentProfile?.avatarUrl || null,
+      };
     });
-
-    const formatted = await Promise.all(
-      staffUsers.map(async (u) => {
-        const firstName = u.studentProfile?.firstName || u.email?.split("@")[0] || "Staff";
-        const lastName = u.studentProfile?.lastName || "";
-        const name = u.studentProfile
-          ? `${u.studentProfile.firstName} ${u.studentProfile.lastName}`.trim()
-          : u.email?.split("@")[0] || "Staff Member";
-
-        const address =
-          u.staffProfile?.address ||
-          u.studentProfile?.address ||
-          u.studentProfile?.country ||
-          null;
-
-        const [activeReviewsCount, publishedCount] = await Promise.all([
-          prisma.report.count({
-            where: {
-              uploadedBy: u.email || u.id,
-              status: { in: [ReportStatus.PENDING_APPROVAL, ReportStatus.APPROVED] },
-            },
-          }),
-          prisma.report.count({
-            where: {
-              uploadedBy: u.email || u.id,
-              status: ReportStatus.PUBLISHED,
-            },
-          }),
-        ]);
-
-        return {
-          id: u.id,
-          name,
-          firstName,
-          lastName,
-          email: u.email,
-          role: u.role,
-          status: u.status,
-          specialty: u.staffProfile?.specialty || "Certified Psychometric Evaluator",
-          address,
-          activeReviewsCount,
-          publishedCount,
-          createdAt: u.createdAt.toISOString(),
-          active: u.staffProfile ? u.staffProfile.active : true,
-          available: u.staffProfile ? u.staffProfile.available : true,
-          avatarUrl: u.studentProfile?.avatarUrl || null,
-        };
-      })
-    );
 
     return {
       success: true,
@@ -1472,23 +1530,98 @@ export async function getAdminSlaMonitoringAction(): Promise<
   try {
     await verifyAdminSession();
 
-    // 1. Fetch 30-day completed evaluations for average turnaround
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    const completedRecent = await prisma.assessmentAttempt.findMany({
-      where: {
-        status: AttemptStatus.PUBLISHED,
-        submittedAt: { gte: thirtyDaysAgo },
-      },
-      include: {
-        reports: {
-          where: { status: ReportStatus.PUBLISHED },
-          orderBy: { publishedAt: "desc" },
-          take: 1,
+    // Fetch SLA metrics, active submissions, config, and active staff in parallel
+    const [completedRecent, activeAttempts, slaConfig, staffUsers] = await Promise.all([
+      prisma.assessmentAttempt.findMany({
+        where: {
+          status: AttemptStatus.PUBLISHED,
+          submittedAt: { gte: thirtyDaysAgo },
         },
-      },
-    });
+        select: {
+          submittedAt: true,
+          reports: {
+            where: { status: ReportStatus.PUBLISHED },
+            orderBy: { publishedAt: "desc" },
+            take: 1,
+            select: { publishedAt: true },
+          },
+        },
+      }),
+      prisma.assessmentAttempt.findMany({
+        where: {
+          status: {
+            in: [
+              AttemptStatus.SUBMITTED,
+              AttemptStatus.UNDER_REVIEW,
+              AttemptStatus.REPORT_IN_PREP,
+              AttemptStatus.PENDING_APPROVAL,
+            ],
+          },
+        },
+        select: {
+          id: true,
+          status: true,
+          assignedStaffId: true,
+          submittedAt: true,
+          user: {
+            select: {
+              email: true,
+              studentProfile: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                  school: true,
+                  grade: true,
+                },
+              },
+            },
+          },
+          assignedStaff: {
+            select: {
+              email: true,
+              studentProfile: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                },
+              },
+            },
+          },
+          assessment: {
+            select: { title: true },
+          },
+        },
+      }),
+      prisma.systemConfig.findUnique({
+        where: { key: "GLOBAL_SLA_DAYS" },
+      }),
+      prisma.user.findMany({
+        where: {
+          role: { in: [UserRole.STAFF, UserRole.ADMIN] },
+          status: UserStatus.ACTIVE,
+        },
+        select: {
+          id: true,
+          email: true,
+          studentProfile: {
+            select: {
+              firstName: true,
+              lastName: true,
+            },
+          },
+          staffProfile: {
+            select: {
+              specialty: true,
+              available: true,
+            },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+      }),
+    ]);
 
     let totalTurnaroundHours = 0;
     let completedCount = 0;
@@ -1507,40 +1640,9 @@ export async function getAdminSlaMonitoringAction(): Promise<
         ? Number((totalTurnaroundHours / completedCount / 24).toFixed(1))
         : 2.8;
 
-    // 2. Fetch in-progress submissions
-    const activeAttempts = await prisma.assessmentAttempt.findMany({
-      where: {
-        status: {
-          in: [
-            AttemptStatus.SUBMITTED,
-            AttemptStatus.UNDER_REVIEW,
-            AttemptStatus.REPORT_IN_PREP,
-            AttemptStatus.PENDING_APPROVAL,
-          ],
-        },
-      },
-      include: {
-        user: {
-          include: {
-            studentProfile: true,
-          },
-        },
-        assignedStaff: {
-          include: {
-            studentProfile: true,
-            staffProfile: true,
-          },
-        },
-        assessment: true,
-      },
-    });
-
     let totalOverdue = 0;
     let totalDueToday = 0;
 
-    const slaConfig = await prisma.systemConfig.findUnique({
-      where: { key: "GLOBAL_SLA_DAYS" },
-    });
     const slaDays = slaConfig ? parseInt(slaConfig.value, 10) || DEFAULT_SLA_DAYS : DEFAULT_SLA_DAYS;
 
     const evaluations = activeAttempts.map((att) => {
@@ -1581,19 +1683,6 @@ export async function getAdminSlaMonitoringAction(): Promise<
 
     // Sort evaluations: most overdue first (lowest hours remaining first)
     evaluations.sort((a, b) => a.hoursRemaining - b.hoursRemaining);
-
-    // 3. Active staff list for reassignment dropdown
-    const staffUsers = await prisma.user.findMany({
-      where: {
-        role: { in: [UserRole.STAFF, UserRole.ADMIN] },
-        status: UserStatus.ACTIVE,
-      },
-      include: {
-        studentProfile: true,
-        staffProfile: true,
-      },
-      orderBy: { createdAt: "asc" },
-    });
 
     const staffMembers = staffUsers.map((u) => {
       const sp = u.studentProfile;
@@ -1735,18 +1824,37 @@ export async function getAdminSecurityOverviewAction(): Promise<AdminActionResul
       where: {
         role: { in: [UserRole.ADMIN, UserRole.STAFF] },
       },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        status: true,
+        totpEnabled: true,
+        sessionVersion: true,
+        lastLoginAt: true,
+        createdAt: true,
+        invitedAt: true,
+        invitedBy: true,
+      },
       orderBy: [{ status: "asc" }, { createdAt: "desc" }],
     });
 
     // Map inviter IDs to emails
-    const inviterIds = privilegedUsers
-      .map((u) => u.invitedBy)
-      .filter((id): id is string => Boolean(id));
+    const inviterIds = Array.from(
+      new Set(
+        privilegedUsers
+          .map((u) => u.invitedBy)
+          .filter((id): id is string => Boolean(id))
+      )
+    );
 
-    const inviters = await prisma.user.findMany({
-      where: { id: { in: inviterIds } },
-      select: { id: true, email: true },
-    });
+    const inviters =
+      inviterIds.length > 0
+        ? await prisma.user.findMany({
+            where: { id: { in: inviterIds } },
+            select: { id: true, email: true },
+          })
+        : [];
     const inviterMap = new Map(inviters.map((inv) => [inv.id, inv.email]));
 
     const accounts: PrivilegedAccountSecurityInfo[] = privilegedUsers.map((u) => {
@@ -2401,75 +2509,103 @@ export async function getAdminNotificationsAction(): Promise<
   try {
     const adminUser = await verifyAdminSession();
 
-    // 1. Fetch acknowledged live alert IDs for this admin
-    const acknowledgedLiveRecords = await prisma.notification.findMany({
-      where: {
-        userId: adminUser.id,
-        id: { startsWith: "live-" },
-      },
-      select: { id: true, readAt: true },
-    });
+    const slaThreshold = new Date(Date.now() - DEFAULT_SLA_DAYS * 24 * 60 * 60 * 1000);
+    const alertWindow = new Date(Date.now() - 48 * 60 * 60 * 1000);
+
+    // Run all notification data sources in parallel instead of 5 sequential round-trips
+    const [
+      acknowledgedLiveRecords,
+      dbNotifications,
+      pendingReports,
+      overdueAttempts,
+      recentAuditAlerts,
+    ] = await Promise.all([
+      prisma.notification.findMany({
+        where: {
+          userId: adminUser.id,
+          id: { startsWith: "live-" },
+        },
+        select: { id: true, readAt: true },
+      }),
+      prisma.notification.findMany({
+        where: {
+          userId: adminUser.id,
+          NOT: { id: { startsWith: "live-" } },
+        },
+        select: {
+          id: true,
+          type: true,
+          message: true,
+          readAt: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+        take: 25,
+      }),
+      prisma.report.findMany({
+        where: { status: ReportStatus.PENDING_APPROVAL },
+        select: {
+          id: true,
+          uploadedAt: true,
+          attempt: {
+            select: {
+              user: {
+                select: {
+                  email: true,
+                  studentProfile: {
+                    select: { firstName: true, lastName: true },
+                  },
+                },
+              },
+              assessment: { select: { title: true } },
+            },
+          },
+        },
+        orderBy: { uploadedAt: "desc" },
+        take: 8,
+      }),
+      prisma.assessmentAttempt.findMany({
+        where: {
+          status: { in: [AttemptStatus.SUBMITTED, AttemptStatus.UNDER_REVIEW] },
+          submittedAt: { lte: slaThreshold },
+        },
+        select: {
+          id: true,
+          startedAt: true,
+          submittedAt: true,
+          user: {
+            select: {
+              email: true,
+              studentProfile: {
+                select: { firstName: true, lastName: true },
+              },
+            },
+          },
+          assessment: { select: { title: true } },
+        },
+        orderBy: { submittedAt: "asc" },
+        take: 8,
+      }),
+      prisma.auditLog.findMany({
+        where: {
+          result: AuditResult.FAILURE,
+          createdAt: { gte: alertWindow },
+        },
+        select: {
+          id: true,
+          action: true,
+          resource: true,
+          ipAddress: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }),
+    ]);
+
     const acknowledgedMap = new Map<string, string | null>(
       acknowledgedLiveRecords.map((r) => [r.id, r.readAt ? r.readAt.toISOString() : null])
     );
-
-    // 2. Fetch direct DB notifications for this admin
-    const dbNotifications = await prisma.notification.findMany({
-      where: {
-        userId: adminUser.id,
-        NOT: { id: { startsWith: "live-" } },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 25,
-    });
-
-    // 3. Operational: Reports pending approval
-    const pendingReports = await prisma.report.findMany({
-      where: { status: ReportStatus.PENDING_APPROVAL },
-      include: {
-        attempt: {
-          include: {
-            user: {
-              include: {
-                studentProfile: true,
-              },
-            },
-            assessment: { select: { title: true } },
-          },
-        },
-      },
-      orderBy: { uploadedAt: "desc" },
-      take: 8,
-    });
-
-    // 4. Operational: SLA overdue or critical attempts
-    const slaThreshold = new Date(Date.now() - DEFAULT_SLA_DAYS * 24 * 60 * 60 * 1000);
-    const overdueAttempts = await prisma.assessmentAttempt.findMany({
-      where: {
-        status: { in: [AttemptStatus.SUBMITTED, AttemptStatus.UNDER_REVIEW] },
-        submittedAt: { lte: slaThreshold },
-      },
-      include: {
-        user: {
-          include: {
-            studentProfile: true,
-          },
-        },
-        assessment: { select: { title: true } },
-      },
-      orderBy: { submittedAt: "asc" },
-      take: 8,
-    });
-
-    // 5. Operational: Security audit failures in last 48 hours
-    const recentAuditAlerts = await prisma.auditLog.findMany({
-      where: {
-        result: AuditResult.FAILURE,
-        createdAt: { gte: new Date(Date.now() - 48 * 60 * 60 * 1000) },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 5,
-    });
 
     const items: AdminNotificationItem[] = [];
 

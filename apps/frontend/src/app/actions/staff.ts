@@ -1,5 +1,6 @@
 "use server";
 
+import { cache } from "react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
@@ -29,6 +30,76 @@ async function verifyStaffSession() {
   return session.user;
 }
 
+const getCachedStaffDashboardStats = cache(async (userId: string) => {
+  const [statusCounts, needsRevision, myActiveAttempts] = await Promise.all([
+    prisma.assessmentAttempt.groupBy({
+      by: ["status"],
+      where: {
+        status: {
+          in: [
+            AttemptStatus.SUBMITTED,
+            AttemptStatus.UNDER_REVIEW,
+            AttemptStatus.REPORT_IN_PREP,
+            AttemptStatus.PENDING_APPROVAL,
+            AttemptStatus.PUBLISHED,
+          ],
+        },
+      },
+      _count: { _all: true },
+    }),
+    prisma.report.count({ where: { status: ReportStatus.REJECTED } }),
+    prisma.assessmentAttempt.findMany({
+      where: {
+        assignedStaffId: userId,
+        status: {
+          in: [
+            AttemptStatus.SUBMITTED,
+            AttemptStatus.UNDER_REVIEW,
+            AttemptStatus.REPORT_IN_PREP,
+          ],
+        },
+      },
+      select: { submittedAt: true },
+    }),
+  ]);
+
+  let submitted = 0;
+  let underReview = 0;
+  let reportInPrep = 0;
+  let pendingApproval = 0;
+  let published = 0;
+  let total = 0;
+
+  for (const row of statusCounts) {
+    const count = row._count._all;
+    total += count;
+    if (row.status === AttemptStatus.SUBMITTED) submitted = count;
+    else if (row.status === AttemptStatus.UNDER_REVIEW) underReview = count;
+    else if (row.status === AttemptStatus.REPORT_IN_PREP) reportInPrep = count;
+    else if (row.status === AttemptStatus.PENDING_APPROVAL) pendingApproval = count;
+    else if (row.status === AttemptStatus.PUBLISHED) published = count;
+  }
+
+  const myAssigned = myActiveAttempts.length;
+  const now = Date.now();
+  const slaMs = DEFAULT_SLA_DAYS * 24 * 60 * 60 * 1000;
+  const myOverdue = myActiveAttempts.filter(
+    (a) => a.submittedAt && now - a.submittedAt.getTime() > slaMs
+  ).length;
+
+  return {
+    submitted,
+    underReview,
+    reportInPrep,
+    pendingApproval,
+    published,
+    needsRevision,
+    total,
+    myAssigned,
+    myOverdue,
+  };
+});
+
 /**
  * 1. Get real queue metrics for Staff Dashboard
  */
@@ -47,64 +118,12 @@ export async function getStaffDashboardStatsAction(): Promise<
 > {
   try {
     const user = await verifyStaffSession();
-
-    const [submitted, underReview, reportInPrep, pendingApproval, published, needsRevision, total, myActiveAttempts] =
-      await Promise.all([
-        prisma.assessmentAttempt.count({ where: { status: AttemptStatus.SUBMITTED } }),
-        prisma.assessmentAttempt.count({ where: { status: AttemptStatus.UNDER_REVIEW } }),
-        prisma.assessmentAttempt.count({ where: { status: AttemptStatus.REPORT_IN_PREP } }),
-        prisma.assessmentAttempt.count({ where: { status: AttemptStatus.PENDING_APPROVAL } }),
-        prisma.assessmentAttempt.count({ where: { status: AttemptStatus.PUBLISHED } }),
-        prisma.report.count({ where: { status: ReportStatus.REJECTED } }),
-        prisma.assessmentAttempt.count({
-          where: {
-            status: {
-              in: [
-                AttemptStatus.SUBMITTED,
-                AttemptStatus.UNDER_REVIEW,
-                AttemptStatus.REPORT_IN_PREP,
-                AttemptStatus.PENDING_APPROVAL,
-                AttemptStatus.PUBLISHED,
-              ],
-            },
-          },
-        }),
-        prisma.assessmentAttempt.findMany({
-          where: {
-            assignedStaffId: user.id,
-            status: {
-              in: [
-                AttemptStatus.SUBMITTED,
-                AttemptStatus.UNDER_REVIEW,
-                AttemptStatus.REPORT_IN_PREP,
-              ],
-            },
-          },
-          select: { submittedAt: true },
-        }),
-      ]);
-
-    const myAssigned = myActiveAttempts.length;
-    const now = Date.now();
-    const slaMs = DEFAULT_SLA_DAYS * 24 * 60 * 60 * 1000;
-    const myOverdue = myActiveAttempts.filter(
-      (a) => a.submittedAt && now - a.submittedAt.getTime() > slaMs
-    ).length;
+    const data = await getCachedStaffDashboardStats(user.id);
 
     return {
       success: true,
       message: "Staff queue statistics retrieved.",
-      data: {
-        submitted,
-        underReview,
-        reportInPrep,
-        pendingApproval,
-        published,
-        needsRevision,
-        total,
-        myAssigned,
-        myOverdue,
-      },
+      data,
     };
   } catch (error: any) {
     return { success: false, message: error.message || "Failed to fetch staff statistics." };
@@ -167,23 +186,47 @@ export async function getStaffSubmissionsAction(params?: {
 
     const attempts = await prisma.assessmentAttempt.findMany({
       where: whereClause,
-      include: {
+      select: {
+        id: true,
+        userId: true,
+        assessmentVersion: true,
+        startedAt: true,
+        submittedAt: true,
+        status: true,
+        assignedStaffId: true,
         user: {
-          include: {
-            studentProfile: true,
+          select: {
+            email: true,
+            studentProfile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                school: true,
+                grade: true,
+              },
+            },
           },
         },
         assignedStaff: {
           select: {
             id: true,
             email: true,
-            role: true,
           },
         },
-        assessment: true,
+        assessment: {
+          select: {
+            title: true,
+          },
+        },
         reports: {
           orderBy: { uploadedAt: "desc" },
           take: 1,
+          select: {
+            id: true,
+            status: true,
+            fileReference: true,
+            publishedAt: true,
+          },
         },
       },
       orderBy: [{ submittedAt: "desc" }, { startedAt: "desc" }],

@@ -1,6 +1,6 @@
-import CityscapeLoadingScreen from "@/components/loading/CityscapeLoadingScreen";
+import PortalContentSkeleton from "@/components/loading/PortalContentSkeleton";
 
 export default function AdminLoading() {
-  return <CityscapeLoadingScreen message="Loading administration console..." />;
+  return <PortalContentSkeleton />;
 }
 

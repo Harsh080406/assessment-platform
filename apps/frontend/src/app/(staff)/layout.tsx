@@ -34,8 +34,15 @@ export default async function StaffLayout({
   const [user, statsRes] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
-      include: {
-        studentProfile: true,
+      select: {
+        email: true,
+        studentProfile: {
+          select: {
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+          },
+        },
       },
     }),
     getStaffDashboardStatsAction(),

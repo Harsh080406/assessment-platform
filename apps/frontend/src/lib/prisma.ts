@@ -29,7 +29,9 @@ function createPrismaClient(): PrismaClient {
         idleTimeoutMillis: 30000,
       });
 
-    if (process.env.NODE_ENV !== "production") globalForPrisma.pool = pool;
+    if (!globalForPrisma.pool) {
+      globalForPrisma.pool = pool;
+    }
 
     const adapter = new PrismaPg(pool);
 
@@ -47,7 +49,9 @@ function createPrismaClient(): PrismaClient {
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+if (!globalForPrisma.prisma) {
+  globalForPrisma.prisma = prisma;
+}
 
 // Auto connection warm-up on server startup
 if (connectionString && !globalForPrisma.isWarmedUp) {

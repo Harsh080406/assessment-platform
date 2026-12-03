@@ -24,19 +24,42 @@ export default async function StudentDashboardPage() {
 
   const userId = session.user.id;
 
-  // Fetch student user, attempts, responses & active assessment definition
+  // Fetch student profile, attempts, section counts & active assessment definition (excluding heavy answer JSON)
   const [user, activeAssessment] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
-      include: {
-        studentProfile: true,
+      select: {
+        phone: true,
+        studentProfile: {
+          select: {
+            firstName: true,
+            lastName: true,
+            country: true,
+            bio: true,
+            phone: true,
+            school: true,
+            grade: true,
+            educationLevel: true,
+            dateOfBirth: true,
+            address: true,
+          },
+        },
         attempts: {
-          include: {
+          select: {
+            id: true,
+            status: true,
+            startedAt: true,
+            submittedAt: true,
             assessment: {
-              include: {
+              select: {
+                id: true,
+                title: true,
                 sections: {
                   orderBy: { displayOrder: "asc" },
-                  include: {
+                  select: {
+                    id: true,
+                    title: true,
+                    description: true,
                     _count: {
                       select: { questions: true },
                     },
@@ -47,7 +70,6 @@ export default async function StudentDashboardPage() {
             responses: {
               select: {
                 questionId: true,
-                answer: true,
                 question: {
                   select: {
                     sectionId: true,
@@ -62,10 +84,15 @@ export default async function StudentDashboardPage() {
     }),
     prisma.assessment.findFirst({
       where: { status: AssessmentStatus.ACTIVE },
-      include: {
+      select: {
+        id: true,
+        title: true,
         sections: {
           orderBy: { displayOrder: "asc" },
-          include: {
+          select: {
+            id: true,
+            title: true,
+            description: true,
             _count: {
               select: { questions: true },
             },
@@ -117,10 +144,10 @@ export default async function StudentDashboardPage() {
 
   // Map each section ID to the count of unique answered questions
   const answeredCountBySectionId = new Map<string, number>();
-  if (targetAttempt?.responses) {
+  if (!isOverallCompleted && targetAttempt?.responses) {
     const answeredMap = new Map<string, Set<string>>();
     for (const resp of targetAttempt.responses) {
-      if (resp.answer !== null && resp.answer !== undefined && resp.question?.sectionId) {
+      if (resp.question?.sectionId) {
         const sId = resp.question.sectionId;
         const set = answeredMap.get(sId) || new Set<string>();
         set.add(resp.questionId);

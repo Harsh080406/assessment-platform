@@ -1,6 +1,6 @@
-import CityscapeLoadingScreen from "@/components/loading/CityscapeLoadingScreen";
+import PortalContentSkeleton from "@/components/loading/PortalContentSkeleton";
 
 export default function StaffLoading() {
-  return <CityscapeLoadingScreen message="Loading staff portal & diagnostics..." />;
+  return <PortalContentSkeleton />;
 }
 

@@ -15,8 +15,17 @@ export default async function StudentPlansPage() {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: {
-      studentProfile: true,
+    select: {
+      email: true,
+      studentProfile: {
+        select: {
+          firstName: true,
+          lastName: true,
+          grade: true,
+          educationLevel: true,
+          school: true,
+        },
+      },
       attempts: {
         select: {
           id: true,

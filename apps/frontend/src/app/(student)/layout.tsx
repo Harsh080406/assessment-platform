@@ -27,8 +27,15 @@ export default async function StudentLayout({
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    include: {
-      studentProfile: true,
+    select: {
+      email: true,
+      studentProfile: {
+        select: {
+          firstName: true,
+          lastName: true,
+          avatarUrl: true,
+        },
+      },
     },
   });
 

@@ -30,12 +30,26 @@ export default async function AdminLayout({
     redirect("/unauthorized");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    include: {
-      studentProfile: true,
-    },
-  });
+  const [user, pendingApprovalsCount] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        email: true,
+        studentProfile: {
+          select: {
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+          },
+        },
+      },
+    }),
+    prisma.report.count({
+      where: {
+        status: "PENDING_APPROVAL",
+      },
+    }),
+  ]);
 
   const adminName = user?.studentProfile
     ? `${user.studentProfile.firstName} ${user.studentProfile.lastName}`.trim()
@@ -50,12 +64,6 @@ export default async function AdminLayout({
       .join("")
       .slice(0, 2)
       .toUpperCase() || "AG";
-
-  const pendingApprovalsCount = await prisma.report.count({
-    where: {
-      status: "PENDING_APPROVAL",
-    },
-  });
 
   return (
     <AdminLayoutShell

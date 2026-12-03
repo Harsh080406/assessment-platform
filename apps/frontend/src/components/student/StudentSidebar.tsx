@@ -16,6 +16,7 @@ import {
   LogOut,
 } from "lucide-react";
 import SignOutButton from "@/components/SignOutButton";
+import SidebarLinkSpinner from "@/components/loading/SidebarLinkSpinner";
 
 interface StudentSidebarProps {
   studentName?: string;
@@ -203,16 +204,21 @@ export default function StudentSidebar({
                     {!isCollapsed && <span>{item.label}</span>}
                   </div>
 
-                  {!isCollapsed && item.badge && (
-                    <span
-                      className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums ${
-                        item.isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]"
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
+                  {!isCollapsed && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <SidebarLinkSpinner className="w-3 h-3" />
+                      {item.badge && (
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums ${
+                            item.isActive
+                              ? "bg-white/20 text-white"
+                              : "bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]"
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
                   )}
 
                   {/* Tooltip on collapsed state */}

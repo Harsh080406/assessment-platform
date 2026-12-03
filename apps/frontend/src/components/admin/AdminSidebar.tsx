@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import SignOutButton from "@/components/SignOutButton";
+import SidebarLinkSpinner from "@/components/loading/SidebarLinkSpinner";
 
 interface AdminSidebarProps {
   isOpen?: boolean;
@@ -278,20 +279,21 @@ export default function AdminSidebar({
                             </span>
                           </div>
 
-                          {/* Real count badge only (e.g. pending approvals > 0 in amber) */}
-                          {hasCount && (
-                            <span
-                              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums border ${
-                                isCollapsed ? "lg:hidden" : "inline"
-                              } ${
-                                active
-                                  ? "bg-amber-400 text-slate-900 border-amber-300"
-                                  : "bg-amber-50 text-amber-700 border-amber-200"
-                              }`}
-                            >
-                              {item.badgeCount}
-                            </span>
-                          )}
+                          {/* Real count badge or pending spinner */}
+                          <div className={`flex items-center gap-1.5 ${isCollapsed ? "lg:hidden" : "flex"}`}>
+                            <SidebarLinkSpinner className="w-3 h-3" />
+                            {hasCount && (
+                              <span
+                                className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums border ${
+                                  active
+                                    ? "bg-amber-400 text-slate-900 border-amber-300"
+                                    : "bg-amber-50 text-amber-700 border-amber-200"
+                                }`}
+                              >
+                                {item.badgeCount}
+                              </span>
+                            )}
+                          </div>
                         </Link>
                       </li>
                     );

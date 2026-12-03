@@ -25,32 +25,37 @@ export default async function StudentResultsPage() {
 
   const userId = session.user.id;
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    include: {
-      attempts: {
-        include: {
-          assessment: true,
-          responses: true,
-          reports: {
-            orderBy: { version: "desc" },
-            take: 1,
-          },
-        },
-        orderBy: { submittedAt: "desc" },
+  const submittedAttempts = await prisma.assessmentAttempt.findMany({
+    where: {
+      userId,
+      status: {
+        in: [
+          AttemptStatus.SUBMITTED,
+          AttemptStatus.UNDER_REVIEW,
+          AttemptStatus.REPORT_IN_PREP,
+          AttemptStatus.PENDING_APPROVAL,
+          AttemptStatus.PUBLISHED,
+        ],
       },
     },
+    select: {
+      id: true,
+      status: true,
+      submittedAt: true,
+      assessment: {
+        select: { title: true },
+      },
+      _count: {
+        select: { responses: true },
+      },
+      reports: {
+        orderBy: { version: "desc" },
+        take: 1,
+        select: { id: true },
+      },
+    },
+    orderBy: { submittedAt: "desc" },
   });
-
-  const attempts = user?.attempts || [];
-  const submittedAttempts = attempts.filter(
-    (a) =>
-      a.status === AttemptStatus.SUBMITTED ||
-      a.status === AttemptStatus.UNDER_REVIEW ||
-      a.status === AttemptStatus.REPORT_IN_PREP ||
-      a.status === AttemptStatus.PENDING_APPROVAL ||
-      a.status === AttemptStatus.PUBLISHED
-  );
 
   const latestSubmitted = submittedAttempts[0] || null;
 
@@ -211,7 +216,7 @@ export default async function StudentResultsPage() {
                       </span>
                       <span className="flex items-center gap-1">
                         <FileText className="w-3.5 h-3.5 text-[#94A3B8]" />
-                        {attempt.responses.length} responses secured
+                        {attempt._count.responses} responses secured
                       </span>
                       <span className="flex items-center gap-1 font-medium text-[#4F46E5]">
                         <Lock className="w-3.5 h-3.5" />

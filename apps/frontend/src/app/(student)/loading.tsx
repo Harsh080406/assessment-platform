@@ -1,6 +1,6 @@
-import CityscapeLoadingScreen from "@/components/loading/CityscapeLoadingScreen";
+import PortalContentSkeleton from "@/components/loading/PortalContentSkeleton";
 
 export default function StudentLoading() {
-  return <CityscapeLoadingScreen message="Loading your student dashboard..." />;
+  return <PortalContentSkeleton />;
 }
 

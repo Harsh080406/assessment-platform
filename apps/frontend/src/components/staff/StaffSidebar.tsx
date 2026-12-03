@@ -18,6 +18,7 @@ import {
   LogOut,
 } from "lucide-react";
 import SignOutButton from "@/components/SignOutButton";
+import SidebarLinkSpinner from "@/components/loading/SidebarLinkSpinner";
 
 export interface StaffSidebarStats {
   submitted?: number;
@@ -281,24 +282,25 @@ export default function StaffSidebar({
                     </span>
                   </div>
 
-                  {/* Badge */}
-                  {showBadge && (
-                    <span
-                      className={`text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full shrink-0 transition-colors ${
-                        isCollapsed ? "md:hidden inline-block" : "inline-block"
-                      } ${
-                        item.countVariant === "error"
-                          ? item.isActive
-                            ? "bg-red-500/30 text-red-200 border border-red-400/40 font-bold"
-                            : "bg-red-50 text-red-700 border border-red-200 font-bold"
-                          : item.isActive
-                          ? "bg-white/15 text-white"
-                          : "bg-slate-100 text-[#475569] border border-slate-200/60"
-                      }`}
-                    >
-                      {item.count}
-                    </span>
-                  )}
+                  {/* Badge & Pending Indicator */}
+                  <div className={`flex items-center gap-1.5 shrink-0 ${isCollapsed ? "md:hidden" : "flex"}`}>
+                    <SidebarLinkSpinner className="w-3 h-3" />
+                    {showBadge && (
+                      <span
+                        className={`text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full shrink-0 transition-colors ${
+                          item.countVariant === "error"
+                            ? item.isActive
+                              ? "bg-red-500/30 text-red-200 border border-red-400/40 font-bold"
+                              : "bg-red-50 text-red-700 border border-red-200 font-bold"
+                            : item.isActive
+                            ? "bg-white/15 text-white"
+                            : "bg-slate-100 text-[#475569] border border-slate-200/60"
+                        }`}
+                      >
+                        {item.count}
+                      </span>
+                    )}
+                  </div>
                 </Link>
               );
             })}

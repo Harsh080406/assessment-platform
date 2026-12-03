@@ -1,3 +1,4 @@
+import { cache } from "react";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
@@ -8,7 +9,7 @@ import { LoginSchema, PhoneVerifyOtpSchema, EmailVerifyOtpSchema } from "@/lib/v
 import { normalizePhone } from "@/lib/utils/phone";
 import { AuthType, AuditResult, OtpPurpose, UserRole, UserStatus } from "@prisma/client";
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const { handlers, auth: uncachedAuth, signIn, signOut } = NextAuth({
   trustHost: true,
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: {
@@ -839,6 +840,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         try {
           const dbUser = await prisma.user.findUnique({
             where: { email: token.email.toLowerCase() },
+            select: {
+              id: true,
+              role: true,
+              status: true,
+              emailVerified: true,
+              sessionVersion: true,
+              totpEnabled: true,
+            },
           });
 
           if (dbUser) {
@@ -886,3 +895,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
 });
+
+// Deduplicate auth() across layout, page, and server actions within a single RSC request
+const auth = cache(async () => uncachedAuth());
+
+export { handlers, auth, signIn, signOut };
