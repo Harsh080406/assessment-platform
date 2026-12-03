@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import {
   KeyRound,
   CheckCircle2,
@@ -57,6 +57,24 @@ export default function AdminUsersClient({ initialUsers }: AdminUsersClientProps
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    const syncFromSearch = (rawSearch: string) => {
+      const q = new URLSearchParams(rawSearch).get("q");
+      if (q !== null) {
+        setSearchQuery(q);
+        setPage(1);
+      }
+    };
+    syncFromSearch(window.location.search);
+    const onConsoleSelect = (e: Event) => {
+      const href = (e as CustomEvent<{ href?: string }>).detail?.href || "";
+      const queryPart = href.split("?")[1];
+      if (queryPart) syncFromSearch(`?${queryPart}`);
+    };
+    window.addEventListener("console-search-select", onConsoleSelect);
+    return () => window.removeEventListener("console-search-select", onConsoleSelect);
+  }, []);
 
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);

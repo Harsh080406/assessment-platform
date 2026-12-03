@@ -1178,4 +1178,111 @@ export async function markAllStaffAlertsReadAction(): Promise<StaffActionResult>
   }
 }
 
+export interface StaffSearchSubmissionResult {
+  attemptId: string;
+  candidateName: string;
+  candidateEmail: string | null;
+  schoolGrade: string;
+  assessmentTitle: string;
+  status: AttemptStatus;
+  href: string;
+}
+
+/**
+ * Global Command Search for Staff Portal (candidates, schools, assessments)
+ */
+export async function searchStaffPortalAction(
+  rawQuery: string
+): Promise<StaffActionResult<{ submissions: StaffSearchSubmissionResult[] }>> {
+  try {
+    await verifyStaffSession();
+
+    const q = (rawQuery || "").trim().slice(0, 100);
+    if (q.length < 2) {
+      return {
+        success: true,
+        message: "Query too short.",
+        data: { submissions: [] },
+      };
+    }
+
+    const attempts = await prisma.assessmentAttempt.findMany({
+      where: {
+        status: {
+          in: [
+            AttemptStatus.SUBMITTED,
+            AttemptStatus.UNDER_REVIEW,
+            AttemptStatus.REPORT_IN_PREP,
+            AttemptStatus.PENDING_APPROVAL,
+            AttemptStatus.PUBLISHED,
+          ],
+        },
+        OR: [
+          { id: { contains: q, mode: "insensitive" } },
+          { user: { email: { contains: q, mode: "insensitive" } } },
+          { user: { studentProfile: { firstName: { contains: q, mode: "insensitive" } } } },
+          { user: { studentProfile: { lastName: { contains: q, mode: "insensitive" } } } },
+          { user: { studentProfile: { school: { contains: q, mode: "insensitive" } } } },
+          { user: { studentProfile: { grade: { contains: q, mode: "insensitive" } } } },
+          { assessment: { title: { contains: q, mode: "insensitive" } } },
+        ],
+      },
+      select: {
+        id: true,
+        status: true,
+        user: {
+          select: {
+            email: true,
+            studentProfile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                school: true,
+                grade: true,
+              },
+            },
+          },
+        },
+        assessment: {
+          select: { title: true },
+        },
+      },
+      orderBy: [{ submittedAt: "desc" }, { startedAt: "desc" }],
+      take: 8,
+    });
+
+    const submissions: StaffSearchSubmissionResult[] = attempts.map((att) => {
+      const profile = att.user?.studentProfile;
+      const candidateName = profile
+        ? `${profile.firstName} ${profile.lastName}`.trim()
+        : att.user?.email || "Candidate";
+      const schoolParts = [profile?.school, profile?.grade].filter(
+        (v) => v && !v.toLowerCase().includes("unspecified") && !v.toLowerCase().includes("general")
+      );
+
+      return {
+        attemptId: att.id,
+        candidateName,
+        candidateEmail: att.user?.email || null,
+        schoolGrade: schoolParts.join(" • ") || att.user?.email || "—",
+        assessmentTitle: att.assessment?.title || "Psychometric Assessment",
+        status: att.status,
+        href: `/portal/review/${att.id}`,
+      };
+    });
+
+    return {
+      success: true,
+      message: "Search results retrieved.",
+      data: { submissions },
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message || "Failed to search submissions.",
+      data: { submissions: [] },
+    };
+  }
+}
+
 

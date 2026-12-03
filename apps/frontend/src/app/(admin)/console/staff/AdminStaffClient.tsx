@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useRef } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import Image from "next/image";
 import {
   UserPlus,
@@ -120,6 +120,23 @@ export default function AdminStaffClient({ initialStaff }: AdminStaffClientProps
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<"ALL" | "GRANTED" | "STOPPED" | "REVOKED" | "ADMINS">("ALL");
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+
+  useEffect(() => {
+    const syncFromSearch = (rawSearch: string) => {
+      const q = new URLSearchParams(rawSearch).get("q");
+      if (q !== null) {
+        setSearchQuery(q);
+      }
+    };
+    syncFromSearch(window.location.search);
+    const onConsoleSelect = (e: Event) => {
+      const href = (e as CustomEvent<{ href?: string }>).detail?.href || "";
+      const queryPart = href.split("?")[1];
+      if (queryPart) syncFromSearch(`?${queryPart}`);
+    };
+    window.addEventListener("console-search-select", onConsoleSelect);
+    return () => window.removeEventListener("console-search-select", onConsoleSelect);
+  }, []);
 
   // Invite Modal State
   const [showInviteModal, setShowInviteModal] = useState(false);

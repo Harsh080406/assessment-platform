@@ -2797,6 +2797,183 @@ export async function markAllAdminNotificationsReadAction(liveNotificationIds?: 
   }
 }
 
+export interface AdminSearchResultItem {
+  id: string;
+  category: "USER" | "REPORT" | "ASSESSMENT";
+  title: string;
+  subtitle: string;
+  badge?: string;
+  href: string;
+}
+
+/**
+ * Global Command Search for Admin Console (users, staff, reports, assessments)
+ */
+export async function searchAdminConsoleAction(
+  rawQuery: string
+): Promise<AdminActionResult<{ results: AdminSearchResultItem[] }>> {
+  try {
+    await verifyAdminSession();
+
+    const q = (rawQuery || "").trim().slice(0, 100);
+    if (q.length < 2) {
+      return {
+        success: true,
+        message: "Query too short.",
+        data: { results: [] },
+      };
+    }
+
+    const [users, reports, assessments] = await Promise.all([
+      prisma.user.findMany({
+        where: {
+          OR: [
+            { email: { contains: q, mode: "insensitive" } },
+            { phone: { contains: q, mode: "insensitive" } },
+            { studentProfile: { firstName: { contains: q, mode: "insensitive" } } },
+            { studentProfile: { lastName: { contains: q, mode: "insensitive" } } },
+            { studentProfile: { school: { contains: q, mode: "insensitive" } } },
+            { staffProfile: { specialty: { contains: q, mode: "insensitive" } } },
+          ],
+        },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          studentProfile: {
+            select: {
+              firstName: true,
+              lastName: true,
+              school: true,
+            },
+          },
+          staffProfile: {
+            select: { specialty: true },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }),
+      prisma.report.findMany({
+        where: {
+          OR: [
+            { fileReference: { contains: q, mode: "insensitive" } },
+            { attempt: { assessment: { title: { contains: q, mode: "insensitive" } } } },
+            { attempt: { user: { email: { contains: q, mode: "insensitive" } } } },
+            {
+              attempt: {
+                user: { studentProfile: { firstName: { contains: q, mode: "insensitive" } } },
+              },
+            },
+            {
+              attempt: {
+                user: { studentProfile: { lastName: { contains: q, mode: "insensitive" } } },
+              },
+            },
+          ],
+        },
+        select: {
+          id: true,
+          version: true,
+          status: true,
+          attempt: {
+            select: {
+              user: {
+                select: {
+                  email: true,
+                  studentProfile: {
+                    select: { firstName: true, lastName: true },
+                  },
+                },
+              },
+              assessment: { select: { title: true } },
+            },
+          },
+        },
+        orderBy: { uploadedAt: "desc" },
+        take: 5,
+      }),
+      prisma.assessment.findMany({
+        where: {
+          status: { not: "ARCHIVED" },
+          OR: [
+            { title: { contains: q, mode: "insensitive" } },
+            { description: { contains: q, mode: "insensitive" } },
+          ],
+        },
+        select: {
+          id: true,
+          title: true,
+          version: true,
+          status: true,
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 4,
+      }),
+    ]);
+
+    const results: AdminSearchResultItem[] = [];
+
+    for (const u of users) {
+      const fullName = u.studentProfile
+        ? `${u.studentProfile.firstName} ${u.studentProfile.lastName}`.trim()
+        : u.email?.split("@")[0] || "User";
+      const isStaffRole = u.role === UserRole.STAFF || u.role === UserRole.ADMIN;
+      const targetSearch = encodeURIComponent(u.email || fullName);
+      results.push({
+        id: `user-${u.id}`,
+        category: "USER",
+        title: fullName,
+        subtitle:
+          [u.email, isStaffRole ? u.staffProfile?.specialty : u.studentProfile?.school]
+            .filter(Boolean)
+            .join(" • ") || u.role,
+        badge: u.role,
+        href: isStaffRole ? `/console/staff?q=${targetSearch}` : `/console/users?q=${targetSearch}`,
+      });
+    }
+
+    for (const r of reports) {
+      const sp = r.attempt.user.studentProfile;
+      const studentName = sp
+        ? `${sp.firstName} ${sp.lastName}`.trim()
+        : r.attempt.user.email || "Candidate";
+      const targetSearch = encodeURIComponent(r.attempt.user.email || studentName);
+      results.push({
+        id: `report-${r.id}`,
+        category: "REPORT",
+        title: `${studentName} — v${r.version}.0 PDF`,
+        subtitle: r.attempt.assessment.title,
+        badge: r.status.replace(/_/g, " "),
+        href: `/console/reports?q=${targetSearch}`,
+      });
+    }
+
+    for (const a of assessments) {
+      results.push({
+        id: `assessment-${a.id}`,
+        category: "ASSESSMENT",
+        title: a.title,
+        subtitle: `Version v${a.version}.0`,
+        badge: a.status,
+        href: `/console/assessments`,
+      });
+    }
+
+    return {
+      success: true,
+      message: "Admin search results retrieved.",
+      data: { results },
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message || "Failed to search admin console.",
+      data: { results: [] },
+    };
+  }
+}
+
 
 
 

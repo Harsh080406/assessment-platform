@@ -71,9 +71,10 @@ export default function StaffSubmissionsClient({
 
   // Read URL query parameter
   const urlStatusParam = searchParams?.get("status");
+  const urlQueryParam = searchParams?.get("q") || "";
 
   const [submissions, setSubmissions] = useState<SubmissionItem[]>(initialSubmissions);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(urlQueryParam);
   const [selectedStatus, setSelectedStatus] = useState<string>(
     urlStatusParam || defaultStatus || "ALL"
   );
@@ -92,6 +93,12 @@ export default function StaffSubmissionsClient({
       setSelectedStatus("ALL");
     }
   }, [urlStatusParam, defaultStatus]);
+
+  useEffect(() => {
+    if (urlQueryParam) {
+      setSearchQuery(urlQueryParam);
+    }
+  }, [urlQueryParam]);
 
   // Update status filter and reflect in URL
   const handleStatusChange = useCallback(
